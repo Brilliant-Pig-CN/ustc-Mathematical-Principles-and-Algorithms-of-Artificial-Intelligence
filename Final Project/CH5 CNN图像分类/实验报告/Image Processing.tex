@@ -1,0 +1,697 @@
+\chapter{图像处理}
+\label{chap:Image Processing}
+\typeout{START_CHAPTER "intro" \theabspage}
+
+\section{Pillow 处理图像}
+\begin{enumerate}
+	\item 转为灰度模式
+	
+	\begin{lstlisting}[style=1]
+gray = im.convert("L")  
+	\end{lstlisting}
+	
+	\item 改变图像分辨率（这里是改为之前的1.3倍）
+	\begin{figure}[b]
+		\centering
+		\includegraphics[width=1.0\linewidth]{1a}
+		\caption{原图-灰度模式-改变分辨率}
+		\label{fig:1a}
+	\end{figure}
+	\begin{lstlisting}[style=1]
+enh = ImageEnhance.Contrast(im)
+enh.enhance(1.3).show("30% more contrast")
+	\end{lstlisting}
+
+	
+	\item 裁剪图像的局部区域
+	
+	box = (left, top, right, bottom)
+	\begin{lstlisting}[style=1]
+box = (0, 0, 64, 64)
+region = im.crop(box)
+	\end{lstlisting}
+	
+	\item 像素缩放（这里以缩放到32 $\times$ 32 为例）
+
+	\begin{lstlisting}[style=1]
+resize = im.resize((32, 32))
+	\end{lstlisting}
+	
+	\item 旋转图像（这里以逆时针旋转45 \textdegree 为例）
+	
+	\begin{lstlisting}[style=1]
+rotate = im.rotate(45) 
+	\end{lstlisting}
+	
+	\item 将图像分离成三个独立的单通道图像，分别对应 RGB 通道。
+	
+	\begin{lstlisting}[style=1]
+r, g, b = im.split()
+	\end{lstlisting}
+	
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=0.8125\linewidth]{1b}
+		\caption{}
+		\label{fig:1b}
+	\end{figure}
+	
+	\item 显示图像格式、尺寸、彩色模式
+	
+	\begin{lstlisting}[style=1]
+print(im.format, im.size, im.mode)
+	\end{lstlisting}
+	
+
+		\begin{lstlisting}[style = 2]
+JPEG (3900, 3900) RGB
+		\end{lstlisting}
+	
+\end{enumerate}
+
+\begin{itemize}
+	\item \colorbox{bg2}{2} 编写代码，把 img06.jpg 裁剪为 $32 \times 32$ 大小的图像，并转换为灰度图后显示。（提示：需要用到 crop ()、convert ()）
+	
+	\begin{lstlisting}[style=1]
+from PIL import Image
+import matplotlib.pyplot as plt
+
+im = Image.open("D:\img06.jpg")
+# crop
+box = (0, 0, 32, 32)
+im = im.crop(box)
+# convert
+im = im.convert('L')
+	\end{lstlisting}
+	
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=1.0\linewidth]{1c}
+		\caption{}
+		\label{fig:1c}
+	\end{figure}
+	
+\end{itemize}
+
+\newpage
+
+\section{matplotlib 控制图像显示方式}
+\begin{enumerate}
+	\item 设置多个绘图区
+	\begin{lstlisting}[style= 1]
+plt.subplot(nrows, ncols, index, **kwargs)
+	\end{lstlisting}
+	
+	\begin{itemize}
+		\item nrows：整个图形窗口中绘图区的行数。
+		\item ncols：整个图形窗口中绘图区的列数。
+		\item index：当前要操作的绘图区的序号，序号从 1 开始，按从左到右、从上到下的顺序排列。
+	\end{itemize}
+	
+	\item 在绘图区域中显示图像
+	
+	\begin{lstlisting}[style= 1]
+plt.imshow(im, cmap = 'gray')
+	\end{lstlisting}
+\end{enumerate}
+\begin{itemize}
+	\item \colorbox{bg2}{5} 用 Pillow 得到该图片裁剪为 $32 \times 32$ 图像、转换为灰度图、顺时针旋转 90\textdegree 3 种不同结果，并利用 Matplotlib 的 subplot 函数，将处理后的 3 个结果并排显示到同一行。（提示：需要用到 Pillow 的 resize()、convert()，Matplotlib 的 imshow()、subplot()）
+	
+	\begin{lstlisting}[style = 1]
+from PIL import Image
+import matplotlib.pyplot as plt
+
+plt.figure(figsize= [9, 3])
+im = Image.open("D:\img01.jpg")
+# crop
+box = (0, 0, 32, 32)
+im_crop = im.crop(box)
+# convert
+im_gray = im.convert('L')
+# rotate
+im_rotate = im.rotate(-90)
+# show
+plt.subplot(1, 3, 1)
+plt.imshow(im_crop)
+plt.subplot(1, 3, 2)
+plt.imshow(im_gray)
+plt.subplot(1, 3, 3)
+plt.imshow(im_rotate)
+plt.show()
+	\end{lstlisting}
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=1.0\linewidth]{1d}
+		\caption{}
+		\label{fig:1d}
+	\end{figure}
+\end{itemize}
+
+\newpage
+\section{OpenCV 处理图像}
+\begin{enumerate}
+	\item 读取本地的图片文件
+	
+	\begin{lstlisting}[style= 1]
+img = cv2.imread()
+	\end{lstlisting}
+	
+	\item 转换通道顺序
+	
+	OpenCV 默认以 BGR 模式读取图像，而 Matplotlib、PIL 等库 通常使用 RGB 模式：因此需要转换通道顺序。
+	
+	\begin{lstlisting}[style= 1]
+img2 = img[:,:,::-1]
+	\end{lstlisting}
+
+	\begin{center}
+		\includegraphics[width=1.0\linewidth]{1e}
+	\end{center}
+	
+	\item 获取图像的尺寸信息
+	
+	\begin{lstlisting}[style= 1]
+height, width = img.shape[:2]
+	\end{lstlisting}
+	
+	\item 对图像进行缩放处理
+	
+	\begin{lstlisting}[style= 1]
+res = cv.resize(img, (64, 64), interpolation = cv.INTER_CUBIC)
+	\end{lstlisting}
+	
+	(64, 64) 是目标尺寸；
+	
+	interpolation = cv.INTER\_CUBIC 指定了插值方法。
+	
+	\begin{center}
+		\includegraphics[width=1.0\linewidth]{1f}
+	\end{center}
+	
+	（未转换通道，颜色失真）
+	
+	\item 将 BGR 彩色图像 转换为 灰度图像
+	
+	\begin{lstlisting}[style = 1]
+gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
+	\end{lstlisting}
+	
+	\item 以灰度模式读取图像
+	
+	\begin{lstlisting}[style = 1]
+img = cv.imread("RED.png", cv.IMREAD_GRAYSCALE)
+	\end{lstlisting}
+	
+	\item 使用 Canny 边缘检测算法提取图像中的边缘信息
+	
+	\begin{lstlisting}[style = 1]
+edges = cv.Canny(img,100,200)
+	\end{lstlisting}
+	
+	\begin{center}
+		\includegraphics[width=0.7\linewidth]{1g}
+	\end{center}
+	
+	\item 绘制图像 img 的像素强度直方图
+	
+	\begin{lstlisting}[style = 1]
+plt.hist(img.ravel(),256,[0,256])
+	\end{lstlisting}
+	
+	\begin{center}
+		\includegraphics[width=0.7\linewidth]{1h}
+	\end{center}
+\end{enumerate}
+
+\begin{itemize}
+	\item \colorbox{bg2}{7} 编写代码，用 OpenCV 得到该图片裁剪为 $32 \times 32$ 图像、直方图、转换为灰度图、Canny 边缘特征 4 种不同结果，并利用 Matplotlib 的 subplot 函数，将处理后的 4 个结果并排显示到同一行。（提示：需要用到 OpenCV 的 resize ()、calcHist ()、cvtColor ()、Canny ()，Matplotlib 的 imshow ()、subplot ()）
+	
+	\begin{lstlisting}[style = 1]
+import cv2
+import matplotlib.pyplot as plt
+import cv2 as cv
+
+im = cv2.imread("img02.jpg")
+im = im[:, :, ::-1]
+# resize
+im1 = cv.resize(im, (64, 64), interpolation = cv.INTER_CUBIC)
+# calcHist
+plt.hist(im.ravel(),256,[0,256])
+# cvtColor
+im2 = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
+# Canny
+im3 = cv.Canny(im,100,200)
+# subplot
+plt.figure(figsize=[8, 2])
+plt.subplot(1, 4, 1)
+plt.imshow(im)
+plt.subplot(1, 4, 2)
+plt.imshow(im1)
+plt.subplot(1, 4, 3)
+plt.imshow(im2, cmap = 'gray')
+plt.subplot(1, 4, 4)
+plt.imshow(im3)
+plt.show()
+	\end{lstlisting}
+	
+	\begin{center}
+		\includegraphics[width=1.0\linewidth]{1i}
+	\end{center}
+	
+	\begin{center}
+		\includegraphics[width=0.7\linewidth]{1j}
+	\end{center}
+\end{itemize}
+
+\newpage
+\section{Scikit - image 处理图像}
+\begin{enumerate}
+	\item 得到图像的基本信息
+	
+	示例：类型、尺寸、图片宽度、图片高度、图片高度、图片通道数、总像素个数、最大像素值、最小像素值、像素平均值。
+	
+	\begin{lstlisting}[style = 1]
+print(type(img))
+print('Image shape: ',img.shape) 
+print('Image width: ', img.shape[0]) 
+print('Image height: ', img.shape[1]) 
+print('Image channel num: ', img.shape[2]) 
+print('Pixel numbers: ', img.size)
+print('Pixel, max value', img.max())
+print('Pixel, min value', img.min())
+print('Pixel, average value', img.mean())
+	\end{lstlisting}
+	
+		\begin{lstlisting}[style = 2]
+<class 'numpy.ndarray'>
+Image shape:  (3000, 3000, 4)
+Image width:  3000
+Image height:  3000
+Image channel num:  4
+Pixel numbers:  36000000
+Pixel, max value 255
+Pixel, min value 0
+Pixel, average value 124.31250766666666
+Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0..2771].
+		\end{lstlisting}
+		
+	\item 旋转图像
+	
+	\begin{lstlisting}[style = 1]
+rotated = transform.rotate(img, 45)
+	\end{lstlisting}
+	
+	\item 基于阈值的简单图像分割
+	
+	\begin{lstlisting}[style = 1]
+labels = measure.label(img > 100, connectivity=2)
+	\end{lstlisting}
+	
+	\item 缩放图像
+	
+	\begin{lstlisting}[style = 1]
+resize = transform.resize(img, (128, 128))
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=1.0\linewidth]{1k}
+	\end{center}
+	
+	\item 进行顶部涂黑处理
+	
+	\begin{lstlisting}[style = 1]
+camera[:10] = 0
+	\end{lstlisting}
+	
+	\item  利用掩码，批量改变颜色
+	
+	\begin{lstlisting}[style = 1]
+camera = data.astronaut()
+camera[:10] = 0
+mask = camera < 87
+camera[mask] = 255
+inds_x = np.arange(len(camera))
+inds_y = (4 * inds_x) % len(camera)
+camera[inds_x, inds_y] = 0
+
+l_x, l_y = camera.shape[0], camera.shape[1]
+X, Y = np.ogrid[:l_x, :l_y]
+outer_disk_mask = (X - l_x / 2) ** 2 + (Y - l_y / 2) ** 2 > (l_x / 2) ** 2
+camera[outer_disk_mask] = 0
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=0.7\linewidth]{1l}
+	\end{center}
+\end{enumerate}
+
+\begin{itemize}
+	\item \colorbox{bg2}{9} 编写代码，用 scikit-image 把其内置数据集 skimage.data.astronaut () 的图片缩放为 $32 \times 32$ 图像、顺时针旋转 45 \textdegree 、阈值分割为二值图像 3 种不同结果，并利用 Matplotlib 的 subplot 函数，将处理后的 3 个结果并排显示到同一行。（提示：需要用到 skimage 的 data.astronaut ()、transform.resize ()、transform.rotate ()、measure.label ()，Matplotlib 的 imshow ()、subplot ()）
+	\begin{lstlisting}[style = 1]
+from skimage import measure, transform
+import matplotlib.pyplot as plt
+from skimage import data
+import matplotlib.pyplot as plt
+
+im = data.astronaut()
+# transform.resize ()
+im1 = transform.resize (im, (32, 32))
+# transform.rotate ()
+im2 = transform.rotate (im, -45)
+# measure.label ()
+im3 = measure.label (im > 100, connectivity=2)
+
+plt.figure(figsize=[8, 2])
+plt.subplot(1, 4, 1)
+plt.imshow(im)
+plt.subplot(1, 4, 2)
+plt.imshow(im1)
+plt.subplot(1, 4, 3)
+plt.imshow(im2)
+plt.subplot(1, 4, 4)
+plt.imshow(im3)
+plt.show()
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=1.0\linewidth]{1m}
+	\end{center}
+	
+	\item \colorbox{bg2}{10} 编写代码，用 scikit-image 加载图片至 NumPy 数组，通过操作 NumPy 数组实现类似图 3 的遮罩效果。（提示：需要用到 skimage 的 io.imread ()，数组值为 0 则显示为黑色）
+	
+	\begin{lstlisting}[style = 1]
+from skimage import io
+import matplotlib.pyplot as plt
+import numpy as np
+
+camera = io.imread("img03.jpg")
+l_x, l_y = camera.shape[0], camera.shape[1]
+X, Y = np.ogrid[:l_x, :l_y]
+outer_disk_mask = (X - l_x / 2) ** 2 + (Y - l_y / 2) ** 2 > (l_x / 2) ** 2
+camera[outer_disk_mask] = 0
+plt.figure(figsize=(4, 4))
+plt.imshow(camera, cmap='gray')
+plt.axis('off')
+plt.show()
+	\end{lstlisting}
+	\begin{center}		
+		\includegraphics[width=0.7\linewidth]{1n}
+	\end{center}
+\end{itemize}
+
+\newpage
+\section{torchvision.transforms 处理图像}
+
+\begin{tcolorbox}[colback=bg, colframe= bg]
+	\begin{itemize}
+		\item 运行代码时遇见了一些问题，出现报错：
+		
+		\begin{lstlisting}[style = 1]
+AttributeError: type object 'torch._C._distributed_c10d.ProcessGroup' has no attribute 'Options'		
+		\end{lstlisting}
+		这是因为 pytorch, torch, torchvision, torchaudio 版本不适配。
+		\begin{center}
+			\begin{tabular}{|c|c|c|}
+				\hline
+				库名 & 原 & 修改后 \\
+				\hline
+				pytorch & 2.5.1 & 2.5.1 \\
+				\hline
+				torch & 2.7.0 & 2.5.0 \\
+				\hline
+				torchaudio & 2.5.1 & 2.5.1 \\
+				\hline
+				torchvision & 0.11.1 & 0.20.1 \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\item 又出现了报错
+		
+		\begin{lstlisting}[style = 1]
+OMP: Error #15: Initializing libiomp5md.dll, but found libiomp5md.dll already initialized.
+		\end{lstlisting}
+		
+		上网查阅后，在代码的最前面增加了两行，解决了问题：
+		
+		\begin{lstlisting}[style = 1]
+import os
+os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+		\end{lstlisting}
+	\end{itemize}
+	
+\end{tcolorbox}
+
+\begin{enumerate}
+	\item 转换为灰度图（单通道）
+	
+	\begin{lstlisting}[style = 1]
+transforms.Grayscale()
+	\end{lstlisting}
+	
+	num\_output\_channels：输出图像的通道数。
+	
+	\begin{lstlisting}[style = 1]
+img1 = transforms.Grayscale(num_output_channels=1)(img)
+	\end{lstlisting}
+	
+	\item 缩放图像（保持长宽比）
+	
+	\begin{lstlisting}[style = 1]
+transforms.Resize(28)
+	\end{lstlisting}
+	
+	将图像的短边调整为 28 像素，长边按原始比例缩放。
+	
+	\item 裁剪图像
+	
+	\begin{lstlisting}[style = 1]
+transforms.CenterCrop(28)
+	\end{lstlisting}
+	
+	从图像中心裁剪出28×28像素的区域。
+	
+	\item 增强图像对比度
+	
+	\begin{lstlisting}[style = 1]
+transforms.ColorJitter(contrast=(3, 3))
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=1.0\linewidth]{1o}
+	\end{center}
+\end{enumerate}
+
+\begin{itemize}
+	\item \colorbox{bg2}{12} 编写代码，用 Pillow 加载图片，并通过 torchvision.transforms 把 “缩放为 32×32 图像”、“转为灰度图”、“颜色反转（白底黑字 → 黑底白字）” 这 3 个操作组合在一起进行处理，画出结果图。（提示：需要用到 torchvision.transforms 的 Compose ()、Resize ()、Grayscale ()、numpy.array () ）
+	
+	\begin{lstlisting}[style = 1]
+import os
+os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+from torchvision import transforms
+import matplotlib.pyplot as plt
+from PIL import Image
+import numpy as np
+
+im = Image.open("img05.jpg")
+
+t = transforms.Compose([
+	transforms.Resize(32),
+	transforms.CenterCrop(32),
+	transforms.Grayscale(),
+	transforms.Lambda(lambda im: np.array(im)),
+	transforms.Lambda(lambda x: transforms.functional.invert(x)),
+	transforms.Lambda(lambda arr: Image.fromarray(arr.astype(np.uint8)))
+	])
+
+im1 = t(im)
+plt.figure(figsize= (8, 4))
+plt.subplot(1, 2, 1)
+plt.imshow(im)
+plt.subplot(1, 2, 2)
+plt.imshow(im1, cmap= "gray")
+plt.show()
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=1.0\linewidth]{1p}
+	\end{center}
+\end{itemize}
+
+\newpage
+\section{图像数据与 Numpy 数组、Tensor 的格式转换}	
+\begin{itemize}
+	\item[$\triangle$] OpenCV
+	
+	图片读取后直接是 numpy, uint8 的 ndarry 数据，形状为 H×W×C（Height, Width, Channel），3 个颜色通道顺序是 BRG。保存时数据形式是 uint8 的 ndarray 数组。
+	
+	\item[$\triangle$] PIL
+	
+	可以用 numpy.array () 转换成 numpy 数组，uint8 的 ndarray 数据，形状为 H×W×C，颜色通道顺序是 RGB。可以用 Image.fromarray () 将 uint8 格式 numpy 数组类型转化为 pillow 类型。
+	
+	\item[$\triangle$] Pytorch
+	
+	ToTensor () 归一化到 [0, 1] 的 torch 数据，形状为 C×H×W，颜色通道顺序是 RGB，查看图片方法及 ToPILImage。
+	
+	\item[$\triangle$] 需要注意，OpenCV 和 PIL 读取图片成 nump 数组的范围是 [0,255] 是 uint8，而转成 tensor 的范围就是 [0,1.0]，是 float。
+
+
+\begin{tcolorbox}[colback=bg, colframe= bg]	
+	运行代码时又出现了一些问题：
+	
+	\begin{lstlisting}[style = 1]
+OpenCV bindings requires "numpy" package.
+ModuleNotFoundError: No module named 'numpy.core.multiarray'
+	\end{lstlisting}
+	
+	经过查询、分析，觉得是 numpy 的版本与 opencv-python 的不适配。
+	
+	改 numpy==2.0.0 为 numpy==2.0.2，解决问题。
+\end{tcolorbox}
+
+	\item PIL 加载的图像默认是 RGB；cv2 加载的图像默认是 BGR
+	
+	\begin{lstlisting}[style = 1]
+img_pil = Image.open("ustc.jpg")
+print(img_pil)
+img_cv = cv2.imread("ustc.jpg")
+print(img_cv.shape)
+	\end{lstlisting}
+	
+	
+		\begin{lstlisting}[style = 2]
+<PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=1080x720 at 0x21C3E140CA0>
+(720, 1080, 3)
+		\end{lstlisting}
+	
+	
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=1.0\linewidth]{1q}
+		\caption{左：PIL；右：cv2}
+		\label{fig:1q}
+	\end{figure}
+	
+	经过转换后
+	
+	\begin{lstlisting}[style = 1]
+img_cv = cv2.cvtColor(img_cv, cv2.COLOR_BGR2RGB)
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=1.0\linewidth]{1r}
+	\end{center}
+	
+	用 tensor 来验证：
+	
+	\begin{lstlisting}[style = 1]
+img_cv = cv2.cvtColor(img_cv, cv2.COLOR_BGR2RGB).transpose(2,0,1)
+pil_tensor = transforms.functional.pil_to_tensor(img_pil)
+cv_tensor = torch.tensor(img_cv)
+difference = torch.abs(pil_tensor - cv_tensor).sum()
+print(difference.item())
+	\end{lstlisting}
+	
+	
+		\begin{lstlisting}[style = 2]
+0
+		\end{lstlisting}
+	
+
+\end{itemize}
+\begin{itemize}
+	\item \colorbox{bg2}{14} 编写代码，用 Pillow 加载图片并缩放为 32×32 图像，再把图像转换为 Numpy 的数组，操作该数组使每个像素值的红色分量为 0，对比原始图和结果图。（提示：需要用到 Pillow 的 Resize ()、Numpy.array）
+	
+	\begin{lstlisting}[style = 1]
+from PIL import Image
+from torchvision import transforms
+import matplotlib.pyplot as plt
+
+im = Image.open("img04.jpg")
+im1 = im.resize((32, 32))
+im1_tensor = transforms.functional.pil_to_tensor(im1)
+im1_tensor[0] = 0
+im1 = transforms.functional.to_pil_image(im1_tensor)
+
+plt.figure(figsize= (8, 4))
+plt.subplot(121)
+plt.imshow(im)
+plt.subplot(122)
+plt.imshow(im1)
+plt.show()
+	\end{lstlisting}
+	
+	\begin{center}		
+		\includegraphics[width=1.0\linewidth]{1s}
+	\end{center}
+	
+	\item \colorbox{bg2}{16} 编写代码：
+	\begin{enumerate}
+		\item[(a)] 用 Pillow 加载 img04.jpg，缩放尺寸至 4×4，保存为 img04\_4x4.jpg
+		\item[(b)] 用 Pillow 加载 img04\_4x4.jpg 并转换为 Tensor
+		\item[(c)] 用 OpenCV 加载 img04\_4x4.jpg，并转换为 Tensor
+		\item[(d)] 比较这 2 个 Tensor 的最大值、最小值和均值
+	\end{enumerate}
+	
+	\begin{lstlisting}[style = 1]
+from PIL import Image
+from torchvision import transforms
+import cv2
+import torch
+
+im = Image.open("img04.jpg")
+im.resize((4, 4)).save("img04_4x4.jpg")
+im_pil = Image.open("img04_4x4.jpg")
+im_cv = cv2.imread("img04_4x4.jpg")
+im_cv = cv2.cvtColor(im_cv, cv2.COLOR_BGR2RGB).transpose(2, 0, 1)
+pil_tensor = transforms.functional.pil_to_tensor(im_pil).float()
+cv_tensor = torch.tensor(im_cv).float()
+
+print(torch.max(pil_tensor), torch.min(pil_tensor), torch.mean(pil_tensor))
+print(torch.max(cv_tensor), torch.min(cv_tensor), torch.mean(cv_tensor))
+	\end{lstlisting}
+	
+		\begin{lstlisting}[style = 2]
+tensor(255.) tensor(45.) tensor(128.1875)
+tensor(255.) tensor(45.) tensor(128.1875)
+		\end{lstlisting}
+\end{itemize}
+
+\begin{figure}[hb]
+	\centering
+	\includegraphics[width=0.8\linewidth]{img04_4x4}
+	\caption{img04\_4x4}
+	\label{fig:img044x4}
+\end{figure}
+
+
+\begin{itemize}
+	\begin{tcolorbox}[colback=bg, colframe= bg]
+	\item 在保存图片时，不知道 $\times$ 怎么打出来，想用 * 来代替，结果报错：
+	
+		\begin{lstlisting}[style = 2]
+OSError: [Errno 22] Invalid argument: 'img04_4*4.jpg'	
+		\end{lstlisting}
+	
+	查询后得知，操作系统不允许在文件名中使用 * 字符。
+	于是将 * 改成 x，问题解决。
+	
+	\item 在计算最大值、最小值、平均值时，出现以下报错：
+	
+		\begin{lstlisting}[style = 2]
+ print(torch.max(pil_tensor), torch.min(pil_tensor), torch.mean(pil_tensor))
+RuntimeError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Byte
+		\end{lstlisting}
+	
+	查询之后，得知需要将 pil\_tensor, cv\_tensor 化为浮点数。
+	
+	\begin{lstlisting}[style = 1]
+pil_tensor = transforms.functional.pil_to_tensor(im_pil).float()
+cv_tensor = torch.tensor(im_cv).float()
+	\end{lstlisting}
+	
+	这样就解决问题了。
+\end{tcolorbox}
+\end{itemize}
+\clearpage
+\typeout{END_CHAPTER "intro" \theabspage}

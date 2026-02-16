@@ -1,0 +1,198 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{CJKutf8}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[left=1.5cm, right=3.5cm,bottom=3cm]{geometry} % 设置左边距为1.5cm，右边距为3.5cm
+\usepackage{setspace} % 引入setspace宏包
+\usepackage{extarrows}
+\usepackage{graphicx}
+% 设置行距为2倍
+\doublespacing
+\usepackage[ruled, lined, commentsnumbered, longend]{algorithm2e} 
+\usepackage{tikz}
+
+
+\usepackage{titlesec}
+\usepackage{etoolbox}
+
+%设置 section、subsection、subsubsection 的字体大小为 \normalsize
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+%全局设置段落字体大小为 \normalsize
+\AtBeginEnvironment{document}{\normalsize}
+
+
+\begin{document}
+	
+	\begin{CJK*}{UTF8}{gbsn}
+		\section*{PB24261886$\_$陈明珠$\_$第4次作业}
+		\section{在如下神经网络，假设激活函数为$ReLU$，用平方损失$\dfrac{1}{2}(y - \hat{y}) ^ 2$计算误差，请用$BP$算法更新一次所有参数（学习率为1），给出更新后的参数值，并计算给定输入值$x=(0.2,0.3)$时初始时和更新后的输出值，检查参数更新是否降低了平方损失值}
+		\begin{center}
+			\includegraphics[width=0.7\linewidth]{4_1}
+		\end{center}
+		\subsection{}
+		\( \displaystyle a^{(1)} = \begin{pmatrix}
+			0.2 \\ 0.3
+		\end{pmatrix} \\ \)
+		\( \displaystyle w^{(2)} = \begin{pmatrix}
+			0.6 &  0.2 \\
+			0.1 & 0.7
+		\end{pmatrix}\qquad
+		a^{(2)} =  \sigma (z^{(2)}) = z^{(2)} = w^{(2)} a^{(1)} = \begin{pmatrix}
+			0.6 & 0.2\\
+			0.1 & 0.7
+		\end{pmatrix}\begin{pmatrix}
+			0.2 \\ 0.3
+		\end{pmatrix} = \begin{pmatrix}
+			0.18 \\ 0.23
+		\end{pmatrix} \\ \)
+		\( \displaystyle w ^{(3)} = \begin{pmatrix}
+			0.5 & 0.8
+		\end{pmatrix}\qquad
+		a^{(3)} = \sigma(z^{(3)}) =z^{(3)} = w^{(3)} a^{(2)} = \begin{pmatrix}
+			0.5 & 0.8
+		\end{pmatrix}\begin{pmatrix}
+			0.18 \\ 0.23
+		\end{pmatrix} = 
+		0.274 \\ \)
+		\( \displaystyle L = \dfrac{1}{2} (0.5 - 0.274) ^ 2 = 0.025538 \\ \)
+		
+		\begin{center}
+			\includegraphics[width=0.7\linewidth]{4_1_2}
+		\end{center}
+		
+		\subsection{}
+		\( \displaystyle \delta^{(3)} = \nabla_{a} L \odot \sigma^{'} (z) = - (y - \hat{y})\times 1 = - 0.226 \\ \)
+		\( \displaystyle w^{(3)*} = w^{(3)} - \eta a^{(2)}\delta^{(3)}  = \begin{pmatrix} 0.5 & 0.8 \end{pmatrix} -  \begin{pmatrix}
+			0.18\\ 0.23
+		\end{pmatrix}\begin{pmatrix}
+			- 0.226
+		\end{pmatrix} = \begin{pmatrix}
+			0.54068 & 0.85198
+		\end{pmatrix} \\ \)
+		\( \displaystyle \delta^{(2)} = w^{(3) T} \delta^{3} \odot \sigma^{'} (z) = \begin{pmatrix}
+			0.5 \\ 0.8
+		\end{pmatrix} \begin{pmatrix}
+			-0.226
+		\end{pmatrix} = \begin{pmatrix}
+			-0.133 \\ -0.181
+		\end{pmatrix}  \\ \)
+		\( \displaystyle w^{(2)*} = w^{(2)} - \eta a^{(1)} \delta^{(2)}  = \begin{pmatrix}
+			0.6 &  0.2 \\
+			0.1 & 0.7
+		\end{pmatrix} - \begin{pmatrix}
+			0.2 \\ 0.3
+		\end{pmatrix} \begin{pmatrix}
+			-0.133 \\ -0.181	
+		\end{pmatrix} = \begin{pmatrix}
+			0.6226 & 0.2339\\
+			0.13616 & 0.75424
+		\end{pmatrix} \\ \)
+		\( \displaystyle a^{(2)*} = z^{(2)*} = w^{(2)*} a^{(1)} = \begin{pmatrix}
+			0.6226 & 0.2339\\
+			0.13616 & 0.75424
+		\end{pmatrix}\begin{pmatrix}
+			0.2 \\ 0.3
+		\end{pmatrix} = \begin{pmatrix}
+			0.19496 \\ 0.253504
+		\end{pmatrix} \\ \)
+		\( \displaystyle a^{(3)*} = z^{(3)*} = w^{(3)*} a^{(2)*} =  \begin{pmatrix}
+			0.54068 & 0.85198
+		\end{pmatrix}\begin{pmatrix}
+			0.19496 \\ 0.253504
+		\end{pmatrix} = 0.32124533 \\ \)
+		\( \displaystyle L = \dfrac{1}{2} (0.5 - 0.32124533) ^ 2 = 0.01598 \\ \)
+		
+		\begin{center}
+			\includegraphics[width=0.7\linewidth]{4_1_3}
+		\end{center}
+		
+		故，\\
+		\( \displaystyle a^{(2)} = \begin{pmatrix}
+			0.18 \\ 0.23
+		\end{pmatrix} \qquad a^{(3)} = 	0.274 \qquad   L = 0.025538 \) \\
+		\( \displaystyle a^{(2)*} = \begin{pmatrix}
+			0.19 \\ 0.25
+		\end{pmatrix}\qquad a^{(3)*} = 0.321 \qquad L =  0.01598\)
+		
+		
+		\section{计算$\sigma (x) = \dfrac{1}{1 + e^{(-x)}}$的一阶和二阶导数、$logsoftmax(x)_{[i]} = log\dfrac{e^{x_i}}{\sum_{j = 1}^{C} e^{(x_j)}}$的梯度}
+		\subsection{}
+		\( \displaystyle \sigma '(x) = \dfrac{e^{-x}}{(1 + e^{-x})^2} = \sigma(1 - \sigma) \\ \)
+		\( \displaystyle \sigma ''(x) = \sigma (1 - \sigma) ^ 2 - \sigma^2 (1 - \sigma) = \sigma(1 - \sigma)(1 - 2\sigma) \\ \)
+		故，\\
+		\( \displaystyle \sigma '(x) = \sigma(1 - \sigma) \)\\
+		\( \displaystyle \sigma ''(x) = \sigma(1 - \sigma)(1 - 2\sigma)\) 
+		\subsection{}
+		\( \displaystyle \text{当}k \neq i\text{时，}\dfrac{\partial logsoftmax(x)_{[i]}}{\partial x_{k}} = -\dfrac{e^{x_{k}}}{\sum_{j = 1}^{C} e^{(x_j)}} = -softmax(x_k) \\ \)
+		\( \displaystyle \text{当}k = i\text{时，}\dfrac{\partial logsoftmax(x)_{[i]}}{\partial x_{i}} = 1 - \dfrac{e^{x_i}}{\sum_{j = 1}^{C} e^{(x_j)}} = 1 - softmax(x_i) \\ \)
+		\( \displaystyle \nabla logsoftmax(x)_{[i]} = \left(softmax(x_1), softmax(x_2),...,1 - softmax(x_i),...,softmax(x_C) \right) \\ \)
+		
+		\section{假设有一个前馈神经网络，包含 $L$层（不包括输入层），每一层的输入和输出维度都是 $n$，即每层有 $n$ 个输入和 $n$ 个神经元。激活函数为$Sigmoid$，损失函数为均方误差。在前向传播中，每一层主要进行哪些运算？大约需要多少次乘法和加法操作？整个网络的前向传播，总共大约需要多少次乘法操作？（请用$n$和$L$表示）；在反向传播中，每一层需要计算误差项并更新权重，主要涉及哪些计算？每层大约需要多少次乘法操作？整个网络的反向传播，总共大约需要多少次乘法操作？}
+		\subsection{前向传播}
+		\subsubsection{运算：}
+		\( \displaystyle z^{l} = w^{l}a^{l - 1} + b^{l}\qquad a^{l} = \sigma(z^{l}) \)
+		
+		\subsubsection{操作次数（每一层）：}
+		\( \displaystyle w^{l} a^{l} + b^{l}\text{中，}w^{l} \in \mathbb{R}^{n \times n}, a^{l} \in \mathbb{R}^{n\times1},\text{共进行 }n^2\text{次乘法操作；}n(n - 1) + n = n^2\text{次加法操作} \\ \)
+		\( \displaystyle a^{l} = \sigma(z^{l})\text{中， 共有}n\text{次乘法操作。} \\ \)
+		\( \displaystyle \text{故，每层有}n^2\text{次加法操作，}(n^2+n)\text{次乘法操作。}  \)
+		
+		\subsubsection{乘法操作（总共）：}
+		\( \displaystyle L(n^2 + n)  \)
+		
+		\subsection{反向传播}
+		\subsubsection{运算：}
+		\( \displaystyle \text{Output层：}\delta^{(L)} = \nabla_{a}Loss \odot \sigma'(z^{(L)}) \\ \)
+		\( \displaystyle \sigma'(z) = sigmoid'(z) = \sigma(1 - \sigma) \\ \)
+		\( \displaystyle \delta^{(l)} = (w^{(l + 1)T} \delta^{l + 1}) \odot \sigma'(z^{l}) \\ \)
+		\( \displaystyle w^{(l)*} = w^{(l)} - \eta a^{(l - 1)} \delta^{(l)} \\ \)
+		\( \displaystyle b^{(l)*} = b^{(l)} - \eta \delta^{(l)}  \)
+		
+		\subsubsection{每层乘法操作：}
+		\( \displaystyle \text{Output层：}\nabla_{a} \in \mathbb{R}^{n \times 1},\text{Loss} \in \mathbb{R}^{1 \times n},\nabla_{a}\text{Loss}:n^2\qquad
+		\sigma'(z^{(L)}):2n \\ \)
+		\( \displaystyle \nabla_{a}\text{Loss} \in \mathbb{R}^{n \times n}, \sigma'(z^{(L)}) \in \mathbb{R}^{n \times 1},\delta^{(L)} =\nabla_{a}\text{Loss} \odot \sigma'(z^{(L)}):n^2 + 2n + n^2 = 2n^2 + 2n \\ \)
+		其他层：
+		\( \displaystyle w^{(l + 1)T} \in \mathbb{R}^{n\times n}, \delta^{(l + 1)} \in \mathbb{R}^{n\times n},w^{(l + 1)T} \delta^{l + 1}:n^2 \\ \delta^{(l)} = (w^{(l + 1)T} \delta^{l + 1}) \odot \sigma'(z^{l}):n^2 + 2n + n^2 = 2n^2 + 2n \\ \)
+		\( \displaystyle a \in \mathbb{R}^{n \times 1}, \delta^{l} \in \mathbb{R}^{n \times n},w^{(l)*} = w^{(l)} - \eta a^{(l - 1)} \delta^{(l)}: n^2 \\ \)
+		\( \displaystyle b^{(l)*} = b^{(l)} - \eta \delta^{(l)}:0  \\ \)
+		故，每层有$(3n^2 + 2n)$次乘法操作
+		\subsubsection{整个网络乘法操作：}
+		\( \displaystyle L(2n^2 + 2n +n ^2) = L(3n^2+2n) \\ \)
+		
+		\section{如果用如下卷积替换前馈网络中的线性变换，试计算误差项$\dfrac{\partial L}{z^{(l)}_{ij}}$的递推式}
+		\begin{center}
+			\includegraphics[width=0.7\linewidth]{4_4}
+		\end{center}
+		\[ z_{ij}^{(l)} =\sum_{u=0}^{K -1} \sum_{v=0}^{K -1} w_{uv} a_{i+u,j+v}^{(l-1) } \]
+		\[ a_{ij}^{(l)} = f(z_{ij}^{(l)}) \]
+		\( \displaystyle z_{i,j}^{(l)} = wa_{i,j}^{(l - 1)} + xa_{i,j+1}^{(l - 1)} + ya_{i+ 1, j}^{(l - 1)} + za_{i + 1, j + 1}^{(l -1)} \\ \)
+		\( \displaystyle \text{output层:}\dfrac{\partial L}{\partial z^{(L)}} = \dfrac{\partial L}{\partial a^{(L)}} \cdot \dfrac{\partial a^{(L)}}{\partial z^{(L)}} =  \nabla_{a}Loss \odot f'(z^{(L)}) \\ \)
+		\( \displaystyle \dfrac{\partial L}{\partial z^{(l)}_{i,j}} = \dfrac{\partial L}{\partial a^{(l)}_{i,j}} \cdot \dfrac{\partial a^{(l)}_{i,j}}{\partial z^{(l)}_{i,j}} =f'(z^{(l)}) \cdot \sum_{u = 0}^{K - 1}\sum_{v = 0}^{K - 1}\left(\dfrac{\partial L}{\partial z^{(l + 1)}_{i - u, j - v}} \cdot \dfrac{\partial z^{(l + 1)}_{i - u, j - v}}{\partial a^{(l)}_{i, j}}\right)  =f'(z^{(l)}) \cdot \sum_{u = 0}^{K - 1}\sum_{v = 0}^{K - 1}w_{uv} \dfrac{\partial L}{\partial z^{(l + 1)}_{i - u, j - v}} \\ \)
+		故，
+		\[
+		\delta^{(l)} = f'(z^{(l)}) \cdot \sum_{u = 0}^{K - 1}\sum_{v = 0}^{K - 1}w_{uv} \dfrac{\partial L}{\partial z^{(l + 1)}_{i - u, j - v}}
+		\]
+		\section{如果有池化层，这一层的误差如何反向传播？}
+		\subsection{最大池化层}
+		\( \displaystyle z_{i,j}^{(l)} = \max\{a_{i+u, j+v}^{(l - 1)}\} (0 \leq u \leq K - 1, 0 \leq v \leq K - 1) \\ \)
+		\( \displaystyle \text{不妨设}z_{i,j}^{(l)} = a_{i^* , j^*}^{(l - 1)} \\ \)
+		\( \displaystyle \text{则，当}(i, j) = (i^* , j^*) \text{时，}\delta_{i,j}^{(l - 1)} = \delta_{i,j}^{(l)};\text{当}(i, j) \neq (i^* , j^*) \text{时，}\delta_{i,j}^{(l - 1)} = 0 \)
+		
+		\subsection{平均池化层}
+		\( \displaystyle z_{i,j}^{(l)} = \dfrac{1}{K} \sum_{u = 0}^{K - 1} \sum_{v = 0}^{K - 1} a_{i + u,j + v}^{(l-1)} \\ \)
+		\( \displaystyle \delta_{i,j}^{(l - 1)} = \dfrac{\partial L}{\partial z_{i,j}^{(l - 1)}} = \dfrac{\partial L}{\partial a_{i,j}^{(l - 1)}}\cdot\dfrac{\partial a_{i, j}^{(l - 1)}}{\partial z_{i,j}^{(l - 1)}} = f'(z_{i,j}^{(l - 1)}) \cdot \sum_{u = 0}^{K - 1}\sum_{v = 0}^{K - 1}\left(\dfrac{\partial L}{\partial z^{(l)}_{i - u, j - v}} \cdot \dfrac{\partial z^{(l )}_{i - u, j - v}}{\partial a^{(l - 1)}_{i, j}}\right) = f'(z_{i,j}^{(l - 1)}) \cdot \sum_{u = 0}^{K - 1}\sum_{v = 0}^{K - 1} \left(\dfrac{1}{K} \delta_{i,j}^{(l)}\right) \\ \)
+		故， 
+		\[
+		\delta_{i,j}^{(l - 1)} = f'(z_{i,j}^{(l - 1)}) \cdot \sum_{u = 0}^{K - 1}\sum_{v = 0}^{K - 1} \left(\dfrac{1}{K} \delta_{i,j}^{(l)}\right)
+		\]
+	\end{CJK*}
+	
+	
+\end{document}

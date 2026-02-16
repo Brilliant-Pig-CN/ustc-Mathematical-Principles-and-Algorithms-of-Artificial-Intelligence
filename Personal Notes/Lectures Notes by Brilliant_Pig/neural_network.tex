@@ -1,0 +1,212 @@
+\chapter{神经网络基础}
+\label{chap:neural_network}
+\typeout{START_CHAPTER "intro" \theabspage}
+引言
+\section{前馈神经网络}
+% TODO: \usepackage{graphicx} required
+\begin{center}
+	\includegraphics[width=0.7\linewidth]{screenshot001}
+\end{center}
+
+$w^{(l)}_{jk}$：第 $(l - 1)$ 层的第 $k$ 个神经元到第 $l$ 层的第 $j$ 个神经元的权重。
+\begin{table}[H]
+	\centering
+	\setlength{\tabcolsep}{5pt}
+	\renewcommand{\arraystretch}{1.5}
+	\begin{tabular}{c|c|c|c}
+		\hline
+		\multirow{3}{*}{$\va^{(l - 1)}$} & 线性映射 & 非线性激活 & \multirow{3}{*}{$\va^{(l)}$} \\
+		\cline{2 - 3}
+		& $z^{(l)}_j = \sum_k w^{(l)}_{jk} a^{(l-1)}_k+b^{(l)}_j$ & $a^{(l)}_j = \sigma\left( \sum_k w^{(l)}_{jk} a^{(l-1)}_k + b^{(l)}_j \right) = \sigma \left( z^{(l)} \right)$ & \\
+		\cline{2-3}
+		&$\vz^{(l)} = \mW^{(l)} \va^{(l-1)} + \vb^{(l)}$ & $\va^{(l)} = \sigma(\mW^{(l)} \va^{(l-1)}+\vb^{(l)}) = \sigma \left(\vz^{(l)}\right)$ & \\
+		\hline
+	\end{tabular}
+\end{table}
+
+记线性映射为 $z^{(l)}_j = \sum_k w^{(l)}_{jk} a^{(l-1)}_k+b^{(l)}_j$，矩阵形式：$\vz^{(l)} = \mW^{(l)} \va^{(l-1)} + \vb^{(l)}$
+
+非线性激活：$a^{(l)}_j = \sigma\left( \sum_k w^{(l)}_{jk} a^{(l-1)}_k + b^{(l)}_j \right) = \sigma \left( z^{(l)} \right)$， 矩阵形式；$\va^{(l)} = \sigma(\mW^{(l)} \va^{(l-1)}+\vb^{(l)}) = \sigma \left(\vz^{(l)}\right)$
+\section{反向传播算法Back-propagation}
+为了更新参数，根据梯度下降法，需要得到损失函数对参数的梯度。
+
+从直观理解，神经网络前馈，从前往后算出预测值；而我们知道的是最后一层预测值与实际值的误差，即 $\hat{\vy} - \vy$ 。
+
+根据每层与它相邻层的网络的关系，可以理解为，误差也是这样一层层传递的，但是呢，直接算显然是特别复杂的，那么我们可以利用神经网络给出的关系，寻找递推关系式。
+
+假设：神经网络共有 $L$ 层，记损失函数为 $C$，
+\begin{eqnarray} 
+	e^{(l)}_j = \frac{\partial C}{\partial z^{(l)}_j}\notag
+\end{eqnarray}
+
+最后一层：
+\begin{eqnarray} 
+	e^{(L)}_j = \frac{\partial C}{\partial z^{(L)}_j} = \frac{\partial C}{\partial a^{(L)}_j} \cdot \frac{\partial a^{(L)}_j}{\partial z^{(L)}_j}=\frac{\partial C}{\partial a^{(L)}_j} \sigma'(z^{(L)}_j) \notag
+\end{eqnarray}
+即
+\begin{eqnarray} 
+	e^{(L)}_j =\frac{\partial C}{\partial a^{(L)}_j} \sigma'(z^{(L)}_j)
+\end{eqnarray}
+\begin{eqnarray} 
+	\ve^{(L)} = \nabla_\va C \odot \sigma'(\vz^{(L)})
+\end{eqnarray}
+
+其余层：
+\begin{eqnarray} 
+	e^{(l)}_k = \frac{\partial C}{\partial z^{(l)}_k} =  \frac{\partial C}{\partial a^{(l)}_{k}}\cdot \frac{\partial a^{(l)}_{k}}{\partial z^{(l)}_{k}} = \left(\sum_j \frac{\partial C}{\partial z^{(l + 1)}_j} \cdot \frac{\partial z^{(l + 1)}_j}{\partial a^{(l)}_k}\right)\cdot\sigma'(z^{(l)}_k) =  \left(\sum_j  e^{(l+1)}_j w^{(l+1)}_{jk}\right)\cdot\sigma'(z^{(l)}_k)\notag
+\end{eqnarray}
+\begin{eqnarray} 
+	\ve^{(l)} = ((\mW^{(l+1)})^T \ve^{(l+1)}) \odot \sigma'(\vz^{(l)})
+\end{eqnarray}
+
+再求对权重的偏导：
+\begin{eqnarray}
+	\frac{\partial C}{\partial w^{(l)}_{jk}} = \frac{\partial C}{\partial z^{(l)}_{j}} \cdot \frac{\partial z^{(l)}_{j} }{\partial w^{(l)}_{jk}} = e^{(l)}_j a^{{(l-1)}}_k \notag
+\end{eqnarray}
+\begin{eqnarray}
+	\frac{\partial C}{\partial w^{(l)}_{jk}} = e^{(l)}_j a^{{(l-1)}}_k 
+\end{eqnarray}
+\begin{eqnarray}  
+	\frac{\partial C}{\partial \mW^{(l)}} = (\va^{(l - 1)})^T \ve^{(l)} 
+\end{eqnarray}
+
+求偏置项的偏导：
+\begin{eqnarray}  
+	\frac{\partial C}{\partial b^{(l)}_j} = \frac{\partial C}{\partial z^{(l)}_{j}} \cdot \frac{\partial z^{(l)}_{j} }{\partial b^{(l)}_{j}} = e^{(l)}_j \notag
+\end{eqnarray}
+\begin{eqnarray}  
+	\frac{\partial C}{\partial b^{(l)}_j} = e^{(l)}_j
+\end{eqnarray}
+\begin{eqnarray}
+	\frac{\partial C}{\partial \vb^{(l)}} = \ve^{(l)} 
+\end{eqnarray}
+
+总结一下：
+\begin{eqnarray} 
+	e^{(L)}_j =\frac{\partial C}{\partial a^{(L)}_j} \sigma'(z^{(L)}_j) \qquad \ve^{(L)} = \nabla_\va C \odot \sigma'(\vz^{(L)})\notag
+\end{eqnarray}
+\begin{eqnarray} 
+	\ve^{(l)} = ((\mW^{(l+1)})^T \ve^{(l+1)}) \odot \sigma'(\vz^{(l)})\notag
+\end{eqnarray}
+\begin{eqnarray}
+	\frac{\partial C}{\partial w^{(l)}_{jk}} = e^{(l)}_j a^{{(l-1)}}_k \qquad \frac{\partial C}{\partial \mW^{(l)}} = (\va^{(l - 1)})^T \ve^{(l)} \notag
+\end{eqnarray}
+\begin{eqnarray}  
+\frac{\partial C}{\partial b^{(l)}_j} = e^{(l)}_j \qquad \frac{\partial C}{\partial \vb^{(l)}} = \ve^{(l)} \notag
+\end{eqnarray}
+
+\section{权重初始化}
+我们希望，前向传播中不同层间激活值的方差相同
+
+\begin{center}
+	\includegraphics[width=0.7\linewidth]{screenshot001}
+\end{center}
+
+\subsection{假设}
+$\vw^{ (l) } \text{ 每个元素是独立同分布的，} \va^{(l')}\text{ 每个元素也是独立同分布。}$
+
+$\vw^{(l)}\text{ 与 } \va^{(l')}\text{ 互相独立。}$
+	
+$\E \left[ \mW^{(l)} \right] = 0$
+	
+$\vb^{(l'')} = 0$
+\subsection{推导目标}
+\begin{center}
+	$\Var \left[ \vz^{(l)} \right] = \Var \left[ \vz^{(l - 1)} \right]\notag$
+\end{center}
+\subsection{推导过程（以ReLU函数为例）}
+由$ \vz^{(l)} = \mW^{(l)} \va^{(l - 1)} + \vb^{(l)} $得：
+\begin{eqnarray}
+	\Var \left[ \vz^{(l)} \right] = M_{l - 1} \Var \left[ \mW^{(l)} \va^{(l - 1)} \right] \notag
+\end{eqnarray}
+
+因为 $ \E \left[ \mW^{(l)} \right] = 0 $，所以 
+\begin{eqnarray}
+	\E \left[ \mW^{(l)} \va^{(l - 1)} \right] =  \E \left[ \mW^{(l)} \right] \E \left[ \va^{(l - 1)} \right] = 0 \notag
+\end{eqnarray}
+
+由 $\vz^{(l - 1)} = \mW^{(l - 1)} \va^{(l - 2)} + \vb^{(l - 1)} $、$ \E \left[ \mW^{(l - 1)} \right] = 0 $ 和 $\E \left[\vb^{(l - 1)}\right] = 0$ 得 
+\begin{eqnarray*}
+	\E[ \vz^{(l - 1)} ] = \E[ \mW^{(l - 1)} \va^{(l - 2)} ] + \E[ \vb^{(l - 1)}]= 0
+\end{eqnarray*}
+
+由方差的公式：$\Var [ x ] = \E [ x^2 ] - \E^2 [ x ] $，于是
+\begin{eqnarray}
+\Var \left[ \mW^{(l)} \va^{(l - 1)} \right] = \E \left[ \left(\mW^{(l)} \va^{(l - 1)}\right)^2 \right] - E^2 \left[\mW^{(l)} \va^{(l - 1)}\right] \notag \\
+ = \E \left[ \left( \mW^{(l)} \va^{(l - 1)} \right) ^2 \right] = \E \left[\left(\mW^{(l)} \right)^2 \right] \E \left[\left( \va^{(l - 1)}\right)^2 \right] \notag \\
+= \left(\E \left[ \left( \mW^{(l)} \right)^2 \right] - E^2 \left[ \mW^{(l)} \right] \right) \E\left[\left( \va^{(l - 1)}\right) ^2 \right] \notag \\
+= \Var\left[ \mW^{(l)} \right] \E \left[\left( \va^{(l - 1)}\right)^2 \right] \notag
+\end{eqnarray}
+
+同理，
+\begin{eqnarray*}
+	\Var \left[\vz^{(l - 1)}\right] = \E\left[\left(\vz^{(l - 1)}\right) ^2 \right]
+\end{eqnarray*}
+
+又因为 $f(x) = ReLU(x)$，结合对称性得
+\begin{eqnarray*}
+	E \left[f^2 \left(\vz^{(l - 1)}\right)\right] = \int_{- \infty}^{+ \infty} f^2 \left(\vz^{(l - 1)}\right) p\left(\vz^{(l - 1)}\right) d \vz^{(l - 1)}\\ 
+	= \int_{- \infty}^{+ \infty} ReLU^2 \left(\vz^{(l - 1)}\right) p\left(\vz^{(l - 1)}\right) d \vz^{(l - 1)} \\
+	= \frac{1}{2} \int_{- \infty}^{+ \infty} \left(\vz^{(l - 1)}\right)^2 p\left(\vz^{(l - 1)}\right) d \vz^{(l - 1)}\\
+	= \frac{1}{2} \E\left[\left(\vz^{(l - 1)}\right) ^2 \right]
+\end{eqnarray*}
+
+故，
+\begin{eqnarray*}
+	\Var \left[ \vz^{(l)} \right] = \frac{1}{2} M_{l - 1} \Var\left[ \mW^{(l)} \right] \E \left[\left(\vz^{(l - 1)}\right)^2\right] = \frac{1}{2} M_{l - 1} \Var\left[ \mW^{(l)} \right] \Var \left[\vz^{(l - 1)}\right]
+\end{eqnarray*}
+
+要使 $\Var \left[ \vz^{(l)} \right] = \Var \left[ \vz^{(l - 1)} \right]\notag$， 则有
+\begin{eqnarray*}
+	\Var\left[ \mW^{(l)} \right] = \frac{2}{M_{l - 1}}
+\end{eqnarray*}
+
+研究反向传播时可得类似的结论
+\begin{eqnarray*}
+	\Var\left[ \mW^{(l)} \right] = \frac{2}{M_{l}}
+\end{eqnarray*}
+
+\subsection{均匀分布$[-r, r]$}
+均匀分布的方差：
+
+已知 \(X \sim U(a,b)\)（这里 \(a = -r\)，\(b = r\) ）的方差公式为
+\[
+	\Var(X) = \frac{(b - a)^2}{12} \notag
+\]
+
+代入可得，$\text{Var}\left[w^{(l)}\right] = \dfrac{(r - (-r))^2}{12} = \dfrac{r^2}{3} = \dfrac{2}{M_{l - 1}}$
+
+故，$r = \sqrt{\dfrac{6}{M_{l - 1}}}$
+
+\subsection{高斯分布$\mathcal{N}(0,\sigma^{2})$}
+\[
+\sigma^{2}=\frac{2}{M_{l - 1}}
+\]
+\begin{table}
+\begin{center}
+	\setlength{\tabcolsep}{5pt}
+	\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{c|c|c|c}
+	\hline
+	初始化方法 & 激活函数 & 均匀分布 $[-r, r]$ & 高斯分布 $\mathcal{N}(0, \sigma^2)$ \\
+	\hline
+	Xavier初始化 & Logistic & $r = 4\sqrt{\frac{6}{M_{l - 1} + M_{l}}}$ & $\sigma^2 = 16\times\frac{2}{M_{l - 1} + M_{l}}$ \\
+	\hline
+	Xavier初始化 & Tanh & $r = \sqrt{\frac{6}{M_{l - 1} + M_{l}}}$ & $\sigma^2 = \frac{2}{M_{l - 1} + M_{l}}$ \\
+	\hline
+	He初始化 & ReLU & $r = \sqrt{\frac{6}{M_{l - 1}}}$ & $\sigma^2 = \frac{2}{M_{l - 1}}$ \\
+	\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+
+注：$\Var [ x ] = \E [ x^2 ] - \E^2 [ x ] $ 的证明
+\begin{eqnarray*}
+	\Var [ x ] = \frac{1}{N}\sum_{i = 1}^{N} ( x - \bar{x} )^2 = \frac{1}{N} \sum_{i = 1}^{N} \left( x^2 - 2 x \bar{x} + \bar{x}^2 \right) = \frac{1}{N} \left(\sum_{i = 1}^{N} x^2 - 2\bar{x} \sum_{i = 1}^{N} x + N \bar{x}^2\right)
+\end{eqnarray*}
+由$\bar{x} = \frac{1}{N} \sum_{i = 1}^{N} x $，得
+\begin{eqnarray*}
+	\Var [ x ] = \frac{1}{N} \left(\sum_{i = 1}^{N} x^2 - 2\bar{x} \sum_{i = 1}^{N} x + N \bar{x}^2\right) = \frac{1}{N} \sum_{i = 1}^{N} x^2 - 2 \bar{x}^2 + \bar{x}^2 = \E [ x^2 ] - \E^2 [ x ]
+\end{eqnarray*}
+\typeout{END_CHAPTER "intro" \theabspage}

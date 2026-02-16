@@ -1,0 +1,113 @@
+\chapter{基于 TensorFlow 的 CIFAR10 图像分类}
+\label{chap:CIFAR10 Image Classification Based on TensorFlow}
+\typeout{START_CHAPTER "intro" \theabspage}
+
+TensorFlow 和 Pytorch 都是流行的深度学习框架。在掌握了 PyTorch 后，我们通过示例学习 TensorFlow 会非常轻松。TensorFlow 框架下进行 CNN 图像分类的实验代码可以通过运行我们提供的 CNNv4.py 文件来完成。此代码实现了基于 CNN 的图像分类，并使用了 CIFAR10 数据集。
+
+\colorbox{bg2}{50} 尝试修改如下超参数，观察实验结果变化。
+
+\begin{itemize}
+	\item 增加或减少训练轮数（epoch）
+	\item 调整学习率（lr）
+	\item 改变 dropout 概率
+	\item 改变 batch\_size 大小
+\end{itemize}
+
+\begin{tabular}{|c|c|c|c|c|}
+	\hline
+	Epoch & lr & dropout & Batch\_size & test\_accuracy \\
+	\hline
+	10 & 1e-3 & 0.5 & 128 & 0.7403 \\
+	\hline
+	100 & 1e-3 & 0.5 & 128 & 0.7344 \\
+	\hline
+	10 & 1e-2 & 0.5 & 128 & 0.4641 \\
+	\hline
+	10 & 1e-1 & 0.5 & 128 & 0.7346 \\
+	\hline
+	10 & 1e-3 & 0.8 & 128 & 0.7142 \\
+	\hline
+	10 & 1e-3 & 0.3 & 128 & 0.7196 \\
+	\hline
+	10 & 1e-3 & 0.5 & 64 & 0.7377 \\
+	\hline
+	10 & 1e-3 & 0.5 & 32 & 0.7377 \\
+	\hline
+	10 & 1e-3 & 0.5 & 256 & 0.7352 \\
+	\hline
+	10 & 1e-3 & 0.5 & 16 & 0.7354 \\
+	\hline
+	100 & 1e-2 & 0.5 & 128 & 0.5221 \\
+	\hline
+	10 & 1 & 0.5 & 128 & 0.7405 \\
+	\hline
+	50 & 1e-2 & 0.3 & 128 & 0.5139 \\
+	\hline
+\end{tabular}
+
+\colorbox{bg2}{51} 在 5.3.2 小节中，我们已经学习了如何去修改神经网络结构。现在仔细比对 CNNv4.py 代码同图 4 所示神经网络结构之间的关系，然后将网络结构修改为图 11 所示的神经网络结构，修改后代码保存为 CNNv4\_new\_arch.py。
+
+\begin{lstlisting}[style = 1]
+class CNN(tf.keras.Model):
+	def __init__(self):
+		super(CNN, self).__init__()
+		self.conv1_1 = tf.keras.layers.Conv2D(64, 3, padding='same', activation='relu')
+		self.conv1_2 = tf.keras.layers.Conv2D(64, 3, padding='same', activation='relu')
+		self.pool1 = tf.keras.layers.MaxPooling2D(2)
+		self.conv2_1 = tf.keras.layers.Conv2D(128, 3, padding='same', activation='relu')
+		self.conv2_2 = tf.keras.layers.Conv2D(128, 3, padding='same', activation='relu')
+		self.pool2 = tf.keras.layers.MaxPooling2D(2)
+		self.flatten = tf.keras.layers.Flatten()
+		self.dense1 = tf.keras.layers.Dense(512, activation='relu')
+		self.dense2 = tf.keras.layers.Dense(10)
+		self.dropout = tf.keras.layers.Dropout(0.5)
+		
+		def call(self, inputs, training=False):
+		x = self.conv1_1(inputs)
+		x = self.conv1_2(x)
+		x = self.pool1(x)
+		x = self.conv2_1(x)
+		x = self.conv2_2(x)
+		x = self.pool2(x)
+		x = self.flatten(x)
+		x = self.dense1(x)
+		x = self.dropout(x, training=training)
+		return self.dense2(x)
+\end{lstlisting}
+
+\colorbox{bg2}{52} 基于 CIFAR10，训练并测试修改后（CNNv4\_new\_arch.py）模型的分类性能。
+
+\begin{tabular}{|c|c|c|c|c|c|}
+	\hline
+	Epoch & lr & dropout & Batch\_size & train accuracy & test accuracy \\
+	\hline
+	10 & 0.001 & 0.5 & 128 & 91.70 & 79.30 \\
+	\hline
+	10 & 0.005 & 0.5 & 128 & 60.14 & 59.69 \\
+	\hline
+	10 & 0.0003 & 0.5 & 128 & 94.65 & 76.84 \\
+	\hline
+	10 & 0.001 & 0.3 & 128 & 95.05 & 77.24 \\
+	\hline
+	10 & 0.001 & 0 & 128 & 97.68 & 74.82 \\
+	\hline
+	10 & 0.001 & 0 & 512 & 95.60 & 75.42 \\
+	\hline
+	10 & 0.001 & 0.8 & 128 & 79.93 & 78.45 \\
+	\hline
+	10 & 0.001 & 0.5 & 256 & 79.70 & 78.77 \\
+	\hline
+	10 & 0.001 & 0.5 & 64 & 90.92 & 78.02 \\
+	\hline
+	40 & 0.001 & 0.5 & 128 & 98.20 & 77.73 \\
+	\hline
+	100 & 0.001 & 0.5 & 128 & 99.05 & 78.32 \\
+	\hline
+	100 & 0.001 & 0.5 & 1024 & 98.83 & 78.61 \\
+	\hline
+	40 & 0.001 & 0.8 & 256 & 94.48 & 81.04 \\
+	\hline
+\end{tabular}
+
+\clearpage
+\typeout{END_CHAPTER "intro" \theabspage}

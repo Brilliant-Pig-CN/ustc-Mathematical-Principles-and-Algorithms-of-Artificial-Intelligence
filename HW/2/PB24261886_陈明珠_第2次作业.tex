@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{CJKutf8}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[left=1.5cm, right=3.5cm,bottom=3cm]{geometry} % 设置左边距为1.5cm，右边距为3.5cm
+\usepackage{setspace} % 引入setspace宏包
+\usepackage{extarrows}
+% 设置行距为2倍
+\doublespacing
+\usepackage[ruled, lined, commentsnumbered, longend]{algorithm2e} 
+
+\begin{document}
+\begin{CJK*}{UTF8}{gbsn}
+\section*{PB24261886$\_$陈明珠$\_$第2次作业}
+\begin{enumerate}
+	\item \textbf{证明单调激活函数单层神经网络无法表达异或函数}\\
+	不妨设当输入为（0， 0）时，输出1；当输入为（0， 1）时，输出0；\\
+	那么当输入为（0， 1）的输出$y_1$，输入为（1， 1）的输出$y_2$，应满足$y_1 > y_2$；\\
+	但是此时$y_1 = 0, y_2 = 1$与单调性矛盾。
+	\item \textbf{以单句标注为中文成本为0.1元或单个字0.01元为假设，估计把维基百科标注成中文的成本}\\
+	维基百科约有超过 640 万篇条目，估计每篇条目有50个句子，$640 \times 50 \times 0.1 = 3200$，约为3200万元。
+	\\$\let$
+\end{enumerate}
+\end{CJK*}
+\end{document}

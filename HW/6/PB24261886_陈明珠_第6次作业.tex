@@ -1,0 +1,292 @@
+\newif\ifColor
+% Add \Colortrue to settings.tex to use color
+% Otherwise, will show a primarily grayscale version of the document for printing
+
+\input{settings.tex}
+% 改为article文档类
+\documentclass[11pt,a4paper]{article}
+\usepackage{natbib}
+\usepackage[UTF8]{ctex}
+\usepackage{breakcites} % Do Not let citations break out of the text frame
+\usepackage{microtype} % Get rid of some frame busts automatically
+
+\title{第6次作业}
+\author{陈明珠 PB24261886}
+\date{}
+
+\pdfobjcompresslevel=0
+
+\usepackage{zref-abspage}
+
+\setcounter{secnumdepth}{3} % Number subsubsections
+
+% 调整页面布局为article适用
+\usepackage[vcentering,dvips]{geometry}
+\geometry{a4paper,bottom=3pc,top=5pc,left=5pc,right=5pc,
+	bmargin=4.5pc,footskip=18pt,headsep=25pt}
+
+
+%%% Packages %%%
+\usepackage{epsfig}
+\usepackage{subfigure}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{subfigure}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{nameref}
+\usepackage{tocbasic}
+\usepackage{bm}
+\usepackage{float}
+\newcommand{\boldindex}[1]{\textbf{\hyperpage{#1}}}
+\usepackage{makeidx}\makeindex
+\usepackage[nottoc]{tocbibind}
+\usepackage[font=small]{caption}
+\usepackage{fancyhdr}
+
+% 调整algorithm编号（移除chapter前缀）
+\usepackage[section]{algorithm}
+\usepackage{algorithmic}
+\renewcommand{\thealgorithm}{\arabic{algorithm}}
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+% 表格环境定义
+\usepackage{array}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+
+% 页眉页脚设置（适配article）
+\newcommand{\changefont}{%
+	\fontsize{9}{11}\selectfont
+}
+\fancyhf{}
+\fancyhead[L]{\changefont \slshape 陈明珠 PB24261886} % 左侧页眉作者
+\fancyhead[R]{\changefont \slshape \rightmark} % 右侧页眉章节
+\fancyfoot[C]{\changefont \thepage} % 中央页脚页码
+\pagestyle{fancy}
+
+
+\usepackage[pdffitwindow=false,
+pdfview=FitH,
+pdfstartview=FitH,
+pagebackref=true,
+breaklinks=true,
+\ifColor
+colorlinks,
+\else
+\fi
+bookmarks=false,
+plainpages=false]{hyperref}
+
+% 数学环境编号设置
+\DeclareRobustCommand{\[}{\begin{equation}}
+	\DeclareRobustCommand{\]}{\end{equation}}
+
+\allowdisplaybreaks
+
+\usepackage{wrapfig}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{bg}{HTML}{E3D1EE}
+\definecolor{bg1}{HTML}{E0EDFD}
+\definecolor{bg2}{HTML}{FDDAA6}
+\definecolor{t1}{HTML}{034A62}
+\definecolor{t2}{RGB}{206,68,121}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable} 
+\usepackage{fancyvrb}
+\usepackage{inconsolata}
+\usepackage{enumerate}
+\usepackage{hyperref}
+
+% Python代码样式
+\lstdefinestyle{1}{
+	language=Python,
+	basicstyle=\ttfamily\small\color[RGB]{220,220,220},
+	keywordstyle=\color[RGB]{107, 182, 209},
+	stringstyle=\color[RGB]{254, 206, 183},
+	commentstyle=\color[RGB]{87,166,74},
+	numberstyle=\tiny\color[RGB]{100,100,100},
+	backgroundcolor=\color{black},
+	numbers=left,
+	numbersep=5pt,
+	stepnumber=1,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	breaklines=true,
+	breakatwhitespace=true,
+	frame = none,
+	captionpos=b,
+	escapeinside={\%*}{*)},
+	morekeywords={self,cls, as, False, True},
+	emph={open, save, resize, imread, cvtColor, transpose, functional, pil_to_tensor, tensor, 
+		max, min, mean, crop, convert, rotate, subplot, imshow, figure, 
+		resize, calcHist, Canny, imresize, imrotate,
+		to_pil_image, show,
+		hist, ravel, astronaut, axis, fromarray, array, __init__, forward, relu,
+		_validate_filenames, __len__, __getitem__, deal_data}, 
+	emphstyle=\color[RGB]{254,237,184},                   
+	morekeywords=[2]{PIL, Image, torchvision, transforms, cv2, torch, 
+		matplotlib, pyplot, skimage, measure, transform, data, io, numpy, plt,
+		cv, np, os, nn}, 
+	keywordstyle=[2]\color[RGB]{251, 179, 209},
+	morekeywords=[3]{Compose, Resize, CenterCrop, Grayscale, Lambda, CNN, Module,
+		ToPILImage, ColorJitter, ToTensor, Normalize, CustomImageDataset, DataLoader}, 
+	keywordstyle=[3]\color[RGB]{206,68,121},              
+}
+\lstdefinestyle{2}{
+	language=Bash,
+	basicstyle=\ttfamily, 
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	breaklines=true,
+	breakatwhitespace=true,
+	frame= none,
+	backgroundcolor=\color{bg1},
+}
+\hypersetup{
+	colorlinks=true,
+	linkcolor= t1, 
+	urlcolor= t2 
+}
+
+\begin{document}
+	\setlength{\parskip}{0.25 \baselineskip}
+	\newlength{\figwidth}
+	\setlength{\figwidth}{26pc}
+	\newlength{\notationgap}
+	\setlength{\notationgap}{1pc}
+	
+	\typeout{START_CHAPTER "TOC" \theabspage}
+	\maketitle
+	
+	\typeout{END_CHAPTER "TOC" \theabspage}
+	
+	
+	\newpage
+	
+	\begin{CJK*}{UTF8}{gbsn}
+			\section{假设使用强化学习训练一个控制策略来玩“超级马里奥”游戏，这里的状态，动作，奖励应该怎么设计？}
+			
+			\begin{itemize}
+				\item 状态：马里奥的当前位置、速度、生命值、周围环境（如敌人位置、障碍物位置、道具位置等）。
+				\item 动作：向左移动、向右移动、跳跃、蹲下、攻击等。
+				\item 奖励：成功通过关卡（获得高分）、收集金币或道具（增加分数）、击败敌人（增加分数）等。
+			\end{itemize}
+			
+			\section{假设使用强化学习训练一个策略来控制一台自动驾驶车辆，让其在城市道路安全且高效地行驶，这里的状态，动作，奖励应该怎么设计？}
+			
+			\begin{itemize}
+				\item 状态：车辆的当前速度、加速度、方向、位置、周围车辆和行人的位置和速度、交通信号灯状态等。
+				\item 动作：加速、减速、转向（左转、右转）、变道、停车等。
+				\item 奖励：安全行驶（避免碰撞）、遵守交通规则（红灯停，绿灯行）、高效行驶（减少行驶时间和燃油消耗）等。
+			\end{itemize}
+			
+			\section{若 MDP 例子“通勤问题”的折扣因子 $\gamma$ =0.5，请计算如下策略 $\pi$ 的状态价值函数 $v_\pi(s)$：\\ $\pi(Taxi \mid Home) = 1$, $\pi(Arrive \mid Late) = 1$, $\pi(Bus \mid Work) = 1$。}
+			
+			\includegraphics[width=0.7\textwidth]{3_1.jpg}
+			
+			$\mathcal{S} : Home, Late, Work$
+			
+			$\mathcal{A} : Bus, Taxi, Arrive, Stay$
+			
+			$\mathcal{P} : 
+			\mathcal{P}_{ss'}^{Bus} = \begin{bmatrix} 
+				0.0 & 0.8 & 0.2 \\ 
+				0.0 & 1.0 & 0.0 \\ 
+				1.0 & 0.0 & 0.0 
+			\end{bmatrix}, \quad
+			\mathcal{P}_{ss'}^{Taxi} = \begin{bmatrix} 
+				0.0 & 0.1 & 0.9 \\ 
+				0.0 & 1.0 & 0.0 \\ 
+				1.0 & 0.0 & 0.0 
+			\end{bmatrix} \\
+			\mathcal{P}_{ss'}^{Arrive} = \begin{bmatrix}
+				1.0 & 0.0 & 0.0 \\
+				0.0 & 0.0 & 1.0 \\
+				0.0 & 0.0 & 1.0
+			\end{bmatrix}
+			\mathcal{P}_{ss'}^{Stay} = \begin{bmatrix}
+				1.0 & 0.0 & 0.0 \\
+				0.0 & 1.0 & 0.0 \\
+				0.0 & 0.0 & 1.0
+			\end{bmatrix}$
+			
+			$\mathcal{R} : 
+			R_s^{\text{Bus}} = \begin{bmatrix} 
+				-1 \\ 
+				- \infty\\ 
+				5 
+			\end{bmatrix}, \quad
+			R_s^{\text{Taxi}} = \begin{bmatrix} 
+				-3 \\ 
+				-\infty \\ 
+				3 
+			\end{bmatrix}, \quad
+			R_s^{\text{Arrive}} = \begin{bmatrix} 
+				-\infty \\ 
+				-3 \\ 
+				-\infty 
+			\end{bmatrix} \\
+			R_s^{\text{Stay}} = \begin{bmatrix} 
+				-\infty \\ 
+				-\infty \\ 
+				-1 
+			\end{bmatrix}$
+			
+			$\mathcal{\gamma} = 0.5$
+			
+			$\mathcal{\pi} : \pi(Taxi \mid Home) = 1, \; \pi(Arrive \mid \textit{Late}) = 1, \; \pi(\textit{Bus} \mid \textit{Work}) = 1$
+			
+			此时，
+			$\mathcal{R}^{\pi} = \begin{bmatrix}
+				-3 \\
+				-3 \\
+				5
+			\end{bmatrix}$
+			
+			$\mathcal{P}^{\pi} = \begin{bmatrix}
+				0.0 & 0.1 & 0.9 \\
+				0.0 & 0.0 & 1.0 \\
+				1.0 & 0.0 & 0.0
+			\end{bmatrix}$
+			
+			\[
+			\boldsymbol{V}_\pi = \mathcal{R}^\pi + \gamma \mathcal{P}^\pi \boldsymbol{V}_\pi
+			\]
+			
+			\[
+			\boldsymbol{V}_\pi = \left( \boldsymbol{I} - \gamma \mathcal{P}^\pi \right)^{-1} \mathcal{R}^\pi
+			\]
+			
+			解得
+			$\boldsymbol{V}_\pi = \begin{bmatrix}
+				-10.8 \\
+				5.2 \\
+				5.2
+			\end{bmatrix}$
+			
+			\section{从均匀随机策略开始，采用策略迭代方法，求解课件中“宝箱世界”问题。}
+
+			\begin{center}
+				\includegraphics[width=0.7\linewidth]{4_1}
+			\end{center}
+		
+			\begin{center}
+				\includegraphics[width=1.0\linewidth]{4_2}
+			\end{center}
+			
+			\begin{center}
+				\includegraphics[width=1.0\linewidth]{4_3}
+			\end{center}
+	\end{CJK*}
+\end{document}

@@ -1,0 +1,10 @@
+torch==2.5.1
+numpy>=1.21.0
+matplotlib==3.9.2
+sympy>=1.12  
+tqdm
+pandas
+transformers
+
+
+

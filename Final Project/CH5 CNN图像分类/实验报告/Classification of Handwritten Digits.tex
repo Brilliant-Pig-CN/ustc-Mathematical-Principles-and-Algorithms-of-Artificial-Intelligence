@@ -1,0 +1,1583 @@
+\chapter{手写数字（简单图像）的分类}
+\label{chap:Classification of Handwritten Digits}
+\typeout{START_CHAPTER "intro" \theabspage}
+
+\section{MNIST 数据集}
+\begin{itemize}
+	\item \colorbox{bg2}{18} 修改示例代码 CNNv0\_view\_MNIST.py，实现：
+	\begin{enumerate}
+		\item 利用 torchvision.datasets 模块加载 MNIST 数据集
+		
+		\begin{lstlisting}[style = 2]
+Dataset MNIST
+	Number of datapoints: 60000
+	Root location: data
+	Split: Train
+	StandardTransform
+Transform: Compose(
+				ToTensor()
+			)
+torch.Size([1, 28, 28])
+		\end{lstlisting}
+		
+		\item 显示数据集中前 3 张 Label 为 0 的图片，即手写数字 “1” 的图片
+		
+		\begin{lstlisting}[style = 1]
+cnt = 0
+for i, (image, label) in enumerate(train_loader_pytorch):
+	if cnt < 3:   
+		if label == 0 :
+			plt.subplot(1, 3, cnt + 1)
+			plt.imshow(image[0].squeeze(), cmap='gray')
+			plt.title(f"Label: {label.item()}") 
+			plt.axis('off')
+			cnt += 1
+	else:
+		break
+		\end{lstlisting}
+	\end{enumerate}
+\end{itemize}
+		\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\linewidth]{2a}
+	\caption{前14个样本的图片和标签信息}
+	\label{fig:2a}
+\end{figure}
+\begin{figure}[b]
+	\centering
+	\includegraphics[width=1.0\linewidth]{2b}
+	\caption{前 3 张 Label 为 0 的图片}
+	\label{fig:2b}
+\end{figure}
+
+
+\begin{tcolorbox}[use color stack,breakable, colback=bg, colframe= bg]
+	现在看代码，发现了前文的问题，在这有解决办法：	
+	\begin{lstlisting}[style = 1]
+import os
+os.environ['KMP_DUPLICATE_LIB_OK']='True'
+#OMP: Error #15: Initializing libiomp5md.dll, but found libiomp5md.dll already initialized.
+#OMP: Hint This means that multiple copies of the OpenMP runtime have been linked into the program. That is dangerous, since it can degrade performance or cause incorrect results. The best thing to do is to ensure that only a single OpenMP runtime is linked into the process, e.g. by avoiding static linking of the OpenMP runtime in any library. As an unsafe, unsupported, undocumented workaround you can set the environment variable KMP_DUPLICATE_LIB_OK=TRUE to allow the program to continue to execute, but that may cause crashes or silently produce incorrect results. For more information, please see http://www.intel.com/software/products/support/.
+	\end{lstlisting}			
+\end{tcolorbox}
+
+\newpage
+\section{使用预训练的 CNN 模型对手写数字分类}
+
+\begin{tcolorbox}[use color stack,breakable,colback=bg, colframe= bg]
+	\begin{itemize}
+		
+	\item 未找到"./model/mnist\_pretrained\_cnn.pth", 并且 Rec 上 model 文件夹里也没有文件。
+	
+	在 "CNNv0\_single\_image\_by\_cnn.py" 中，使用的模型名是 "mnist\_cnn.pth"：
+	
+	\begin{lstlisting}[style = 1]
+	model_path = "./model/mnist_cnn.pth"	
+	\end{lstlisting}
+	
+	但是，后来在做 20 的时候，发现保存了 "model/mnist\_cnn.pth" ：
+	
+	\begin{lstlisting}[style = 1]
+    modelpath = "./model"
+    modelname = "mnist_cnn.pth"
+    
+	if not os.path.exists(modelpath):
+		os.makedirs(modelpath, exist_ok=True)
+	torch.save(model.state_dict(), os.path.join(modelpath, modelname))
+	\end{lstlisting}
+	
+	于是程序可以运行了。
+\end{itemize}
+\end{tcolorbox}
+
+\colorbox{bg2}{19} 修改示例代码 "CNNv0\_single\_image\_by\_cnn.py"，实现：
+\begin{enumerate}
+	\item[(a)] 使用笔者预训练好的 CNN 模型（"./model/mnist\_cnn.pth"）对单张手写数字图片做分类。
+	
+	修改这句话即可：
+	
+	\begin{lstlisting}[style = 1]
+	image_path = "./data/numbersbyHAND/3.png"
+	\end{lstlisting}
+	
+	\item[(b)] 记录所用的图片，经过模型预测到的类别标签，图片属于该类别的概率值。
+	
+	分别把这句话修改为；
+	
+	\begin{lstlisting}[style = 1]
+	image_path = "./data/numbersbyHAND/1.png"
+	image_path = "./data/numbersbyHAND/2.png"
+	image_path = "./data/numbersbyHAND/3.png"
+	image_path = "./data/numbersbyHAND/4.png"
+	image_path = "./data/numbersbyHAND/5.png"
+	image_path = "./data/numbersbyHAND/6.png"
+	image_path = "./data/numbersbyHAND/7.png"
+	image_path = "./data/numbersbyHAND/8.png"
+	image_path = "./data/numbersbyHAND/9.png"
+	image_path = "./data/numbersbyHAND/0.png"
+	\end{lstlisting}
+	
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{|c|c|c|}
+		\hline
+		\textbf{图片} & \textbf{预测标签} & \textbf{预测概率} \\
+		\hline
+		./data/numbersbyHAND/1.png & 1 & 99.56\% \\
+		\hline
+		./data/numbersbyHAND/2.png & 2 & 88.07\% \\
+		\hline
+		./data/numbersbyHAND/3.png & 3 & 99.71\% \\
+		\hline
+		./data/numbersbyHAND/4.png & 8 & 98.77\% \\
+		\hline
+		./data/numbersbyHAND/5.png & 2 & 54.69\% \\
+		\hline
+		./data/numbersbyHAND/6.png & 6 & 99.69\% \\
+		\hline
+		./data/numbersbyHAND/7.png & 1 & 73.04\% \\
+		\hline
+		./data/numbersbyHAND/8.png & 8 & 87.94\% \\
+		\hline
+		./data/numbersbyHAND/9.png & 8 & 96.04\% \\
+		\hline
+		./data/numbersbyHAND/0.png & 0 & 99.97\% \\
+		\hline
+	\end{tabular}
+\end{table}
+
+	\item[(c)] 记录所加载的预训练模型的结构，每层输出数据的维度，每层的参数量（需要安装 torchsummary）。
+	
+	\begin{lstlisting}[style = 2]
+-------------------------------------------------------
+    Layer (type)       Output Shape         Param #
+=======================================================
+       Conv2d-1        [-1, 32, 28, 28]         320
+    MaxPool2d-2        [-1, 32, 14, 14]           0
+       Conv2d-3        [-1, 64, 14, 14]      18,496
+    MaxPool2d-4          [-1, 64, 7, 7]           0
+       Linear-5               [-1, 128]     401,536
+      Dropout-6               [-1, 128]           0
+       Linear-7                [-1, 10]       1,290
+=======================================================
+Total params: 421,642
+Trainable params: 421,642
+Non-trainable params: 0
+-------------------------------------------------------
+Input size (MB): 0.00
+Forward/backward pass size (MB): 0.36
+Params size (MB): 1.61
+Estimated Total Size (MB): 1.97
+-------------------------------------------------------
+	\end{lstlisting}
+	
+	\item[(d)] 分析 get\_model\_info () 函数功能，查看 conv2 层部分神经元的参数。 
+	
+	\begin{enumerate}
+		\item[1] 打印出整个模型的结构，包括各层的名称、输入输出尺寸以及相关的参数。
+
+\begin{lstlisting}[style = 1]
+	print(model)
+\end{lstlisting}
+
+\begin{lstlisting}[style = 2]
+CNN(
+	(conv1): Conv2d(1, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+	(conv2): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+	(pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+	(fc1): Linear(in_features=3136, out_features=128, bias=True)
+	(fc2): Linear(in_features=128, out_features=10, bias=True)
+	(dropout): Dropout(p=0.5, inplace=False)
+)
+\end{lstlisting}
+
+	\item[2] 输出每一层的详细信息，包括每一层的输出尺寸、参数数量以及总的参数数量。
+	
+	\begin{enumerate}
+		\item 查看指定层摘要信息。
+\begin{lstlisting}[style = 1]
+	print(f'conv1:{model.conv1}')
+	print(f'conv2:{model.conv2}')
+	print(f'pool:{model.pool}')
+	print(f'fc1:{model.fc1}')
+	print(f'fc2:{model.fc2}')
+	print(f'dropout:{model.dropout}')
+\end{lstlisting}
+
+\begin{lstlisting}[style = 2]
+conv1:Conv2d(1, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+conv2:Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+pool:MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+fc1:Linear(in_features=3136, out_features=128, bias=True)
+fc2:Linear(in_features=128, out_features=10, bias=True)
+dropout:Dropout(p=0.5, inplace=False)
+\end{lstlisting}
+	
+	\item 直接访问层属性，查看 conv2 层部分神经元的参数。
+	\begin{lstlisting}[style = 1]
+	weight = model.conv2.weight
+	bias = model.conv2.bias
+	print(f'Conv2 Weight[3]: {weight[3]}') 
+	print(f'Conv2 Bias[3]: {bias[3]}')	
+	\end{lstlisting}
+	
+	\begin{lstlisting}[style = 2]
+Conv2 Weight[3]: tensor([[[-7.4523e-02,  1.2020e-02, -1.6882e-02],
+	[-2.4636e-03, -4.5159e-02, -1.0113e-01],
+	[-4.1177e-02, -3.1970e-02, -8.9201e-02]],
+	
+	[[-1.5006e-02,  1.5079e-02,  2.4317e-02],
+	[ 2.0832e-02,  9.9744e-03, -8.8546e-03],
+	[-5.6934e-02,  6.9166e-02, -1.2105e-02]],
+	
+	[[ 2.9882e-02,  6.3988e-02,  4.5688e-02],
+	[-4.8519e-02,  8.6074e-03,  2.5699e-02],
+	[-1.0580e-01, -7.4911e-02, -1.6924e-02]],
+	
+	[[ 3.5476e-02,  3.8567e-02, -4.7896e-02],
+	[-7.8174e-04,  2.3303e-03, -3.1167e-02],
+	[-4.3654e-02,  4.8031e-02,  4.1860e-02]],
+	
+	[[-1.1114e-01, -6.1678e-02, -1.0961e-01],
+	[-8.7555e-02, -8.8847e-02,  6.1626e-03],
+	[ 5.5968e-02,  5.7085e-02, -5.1711e-02]],
+	
+	[[-1.0305e-02,  3.0332e-02,  4.2394e-02],
+	[ 7.2747e-03,  1.0331e-02,  3.8800e-02],
+	[ 3.0513e-02,  4.4103e-02, -2.1700e-02]],
+	
+	[[-4.3096e-02, -2.2211e-02, -5.1607e-02],
+	[-2.9718e-02, -1.2298e-01, -8.0306e-02],
+	[-8.1885e-02, -5.7669e-02, -3.4031e-02]],
+	
+	[[-1.5062e-01, -1.3068e-01, -1.1047e-01],
+	[-9.7199e-02, -6.6707e-02, -1.6988e-01],
+	[-1.2080e-02, -4.2180e-02, -7.8545e-02]],
+	
+	[[-7.5513e-02, -6.1086e-03,  4.9106e-02],
+	[-4.8325e-02, -4.8454e-02,  2.9517e-02],
+	[-4.2744e-02, -1.2309e-01, -1.2038e-01]],
+	
+	[[-4.8864e-03, -7.5699e-03,  4.2462e-02],
+	[-1.1704e-01, -5.4840e-02,  7.0649e-03],
+	[-1.0506e-01, -1.2002e-01, -1.2016e-01]],
+	
+	[[-6.2842e-02, -3.9004e-02,  7.0409e-02],
+	[-2.0813e-02,  1.4362e-02, -4.1429e-02],
+	[ 4.7029e-02,  8.7236e-02,  5.2503e-02]],
+	
+	[[ 3.6745e-02,  6.0430e-02,  7.7737e-02],
+	[-8.5643e-03,  5.3525e-02, -7.4849e-03],
+	[-5.8330e-02,  3.2403e-03,  1.2893e-02]],
+	
+	[[ 4.5157e-02, -1.8850e-02, -3.5390e-02],
+	[-2.4107e-03, -6.6359e-02, -3.7657e-02],
+	[ 1.8132e-04,  2.4174e-02, -8.6854e-02]],
+	
+	[[-6.2502e-02,  1.2426e-02,  4.2869e-03],
+	[-6.8687e-02, -1.1013e-01, -3.6826e-02],
+	[-1.0351e-01, -6.6119e-02, -1.3118e-01]],
+	
+	[[ 3.6189e-02,  4.4467e-02,  5.3324e-02],
+	[ 5.9647e-03, -1.0695e-01, -5.2284e-02],
+	[-6.4135e-02,  1.3037e-02, -9.1996e-02]],
+	
+	[[-6.8642e-02, -1.9620e-02,  4.7089e-02],
+	[-1.3537e-02, -4.8896e-02, -5.3043e-02],
+	[-1.1679e-02,  1.4977e-02, -1.2212e-02]],
+	
+	[[ 5.2090e-02,  2.8456e-02,  7.9157e-02],
+	[ 6.0611e-03,  4.1446e-02, -2.7558e-02],
+	[ 5.0847e-03,  2.9401e-02, -3.5939e-02]],
+	
+	[[-1.9300e-02, -3.2568e-02,  4.4311e-02],
+	[-4.3885e-02, -7.4370e-02, -7.0468e-02],
+	[-3.2715e-02,  8.6394e-02, -1.0497e-01]],
+	
+	[[ 2.4831e-03,  1.4452e-02,  5.7799e-02],
+	[-4.3727e-02,  5.3432e-02, -3.3798e-02],
+	[-9.2380e-02, -8.2801e-03, -7.9430e-02]],
+	
+	[[-1.3517e-01, -1.1809e-01, -9.2754e-02],
+	[-6.8418e-03, -5.7004e-02, -9.6931e-03],
+	[-2.5807e-02, -1.5415e-02,  1.4257e-02]],
+	
+	[[-5.4535e-02, -4.9469e-02,  4.5707e-02],
+	[-1.7292e-03,  9.8848e-03,  3.5284e-02],
+	[-1.4339e-03, -3.9354e-02,  3.5418e-03]],
+	
+	[[ 5.5487e-02, -6.8450e-02, -1.8747e-02],
+	[ 2.2233e-02,  2.5424e-02,  3.4028e-02],
+	[-1.6869e-02,  1.6731e-02, -4.6622e-02]],
+	
+	[[-2.1094e-02,  4.8122e-02, -5.6002e-02],
+	[ 3.2875e-02,  9.7949e-03, -2.5331e-02],
+	[ 4.4978e-02,  8.9410e-02,  3.0738e-02]],
+	
+	[[-3.1649e-02, -7.3510e-02,  5.3475e-02],
+	[-9.4565e-02, -7.5948e-02, -5.7514e-02],
+	[-1.6968e-01, -2.2244e-02, -1.1848e-01]],
+	
+	[[-2.4256e-01, -1.3316e-02,  1.4348e-02],
+	[-1.0961e-01, -1.8218e-01, -1.2292e-01],
+	[-6.0164e-03, -4.3216e-02, -2.7976e-02]],
+	
+	[[-7.2717e-02,  2.0799e-02, -2.2630e-02],
+	[-4.1313e-02, -1.0559e-02,  2.3637e-02],
+	[-1.6473e-02, -1.2730e-02, -9.4103e-02]],
+	
+	[[-5.7283e-02,  3.9364e-02,  4.2608e-02],
+	[-1.4008e-01,  5.2375e-03, -2.6225e-02],
+	[-1.2062e-01, -1.0729e-01, -1.2254e-01]],
+	
+	[[-5.9063e-02,  3.8351e-02,  8.3901e-02],
+	[ 1.8952e-02,  8.3321e-02,  8.7908e-02],
+	[ 2.1006e-02, -5.0360e-02, -5.2413e-02]],
+	
+	[[-6.0217e-02,  1.0477e-02, -8.3326e-02],
+	[ 1.9972e-02, -2.9652e-02, -5.3447e-02],
+	[-2.2170e-02, -2.8978e-02,  2.0669e-02]],
+	
+	[[-1.0733e-01, -4.9128e-02,  2.0332e-02],
+	[-1.0399e-01, -1.0919e-01, -7.5118e-02],
+	[ 3.5363e-03,  5.1674e-02,  1.3223e-04]],
+	
+	[[-2.6057e-03,  2.9577e-03,  1.3366e-01],
+	[-8.4159e-02, -2.5580e-02, -3.5198e-02],
+	[-8.2327e-02, -9.9976e-02, -1.2379e-01]],
+	
+	[[-2.1500e-02, -4.4268e-02,  1.2008e-02],
+	[-4.3818e-04,  2.0313e-02, -1.0055e-02],
+	[-6.4825e-02, -1.3673e-01, -1.0775e-01]]], grad_fn=<SelectBackward0>)
+Conv2 Bias[3]: -0.039475392550230026
+	\end{lstlisting}
+	
+	\end{enumerate}
+	\end{enumerate}
+\end{enumerate}
+
+\newpage
+\section{利用 MNIST 数据集训练手写数字分类 CNN 模型}
+\colorbox{bg2}{20} 分析示例程序 CNNv1.py 的代码结构和功能。
+	
+	\begin{enumerate}[(a)]
+		\item main() 函数中依次执行了以下操作：
+		\begin{enumerate}[i.]
+			\item 初始化设备（优先使用GPU，否则使用CPU）
+	
+	\begin{lstlisting}[style = 1]
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	\end{lstlisting}
+	
+			\item 加载数据
+			
+	\begin{lstlisting}[style = 1]
+    train_loader, test_loader = load_data(batch_size=64)	
+	\end{lstlisting}
+	
+			\item 初始化模型
+		
+	\begin{lstlisting}[style = 1]
+    model = CNN().to(device)	
+	\end{lstlisting}
+	
+			\item 记录模型结构和数据样本
+			
+	\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+	代码里好像并没有写这个步骤。（询问助教之后得知没有这一步骤）
+	\end{tcolorbox}
+		
+	模型结构：
+	\begin{lstlisting}[style = 1]
+    print(model)
+	\end{lstlisting}
+	
+	\begin{lstlisting}[style = 2]
+CNN(
+	(conv1): Conv2d(1, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+	(conv2): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+	(pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+	(fc1): Linear(in_features=3136, out_features=128, bias=True)
+	(fc2): Linear(in_features=128, out_features=10, bias=True)
+	(dropout): Dropout(p=0.5, inplace=False)
+)
+	\end{lstlisting}
+	
+			\item 初始化训练组件，包括训练损失（交叉熵损失函数）和优化器（Adam优化器）。
+			
+	\begin{lstlisting}[style = 1]
+    criterion = nn.CrossEntropyLoss()
+	optimizer = optim.Adam(model.parameters(), lr=0.001)
+	\end{lstlisting}
+	
+			\item 训练（循环体内调用train\_epoch函数）
+			
+	\begin{lstlisting}[style = 1]
+        train_loss = train_epoch(model, device, train_loader, optimizer, criterion, epoch)
+	\end{lstlisting}
+	
+			\item 测试（循环体内调用test\_epoch函数）
+			
+	\begin{lstlisting}[style = 1]
+        test_loss, accuracy = test_epoch(model, device, test_loader, criterion)
+	\end{lstlisting}
+	
+		\end{enumerate}
+		
+		\item load\_data () 函数，加载 MNIST 数据集，并进行预处理图片。
+		
+		预处理步骤包括：PIL 图像读取的 Numpy 数组转换为 Tensor 格式、Tensor 数据的归一化。
+		
+	\begin{lstlisting}[style = 1]
+	transform = transforms.Compose([
+		transforms.ToTensor(),                    
+		transforms.Normalize((0.1307,), (0.3081,))
+	])		
+	\end{lstlisting}
+	
+		\item train\_epoch () 函数，训练一个 epoch，输入参数如下
+		
+		\begin{itemize}
+			\item model，模型
+			\item device，设备（GPU 或 CPU）
+			\item train\_loader，训练数据集
+			\item optimizer，优化器（示例中为 Adam 优化器）
+			\item criterion，损失函数（示例中为交叉熵损失函数）
+			\item epoch，训练的回合数 
+		\end{itemize}
+	
+	\begin{lstlisting}[style = 1]
+def train\_epoch(model, device, train\_loader, optimizer, criterion, epoch):		
+	\end{lstlisting}
+	
+	\begin{lstlisting}[style = 1]
+        train_loss = train_epoch(model, device, train_loader, optimizer, criterion, epoch)		
+	\end{lstlisting}
+	
+	\item  test\_epoch () 函数，使用当前模型参数测试，输入参数如下：
+	
+	\begin{itemize}
+		\item model，模型
+		\item device，设备（GPU 或 CPU）
+		\item test\_loader，测试数据集
+		\item criterion，损失函数（示例中为交叉熵损失函数）
+	\end{itemize}
+	
+	\begin{lstlisting}[style = 1]
+def test_epoch(model, device, test_loader, criterion):	
+	\end{lstlisting}
+	
+	\begin{lstlisting}[style = 1]
+        test_loss, accuracy = test_epoch(model, device, test_loader, criterion)
+	\end{lstlisting}
+	\end{enumerate}
+\colorbox{bg2}{21} 观察神经网络每一层的尺寸（变量的维度）。在前面的实验内容中，我们观察过预训练模型的结构、每层输出数据的维度、每层的参数量。这里我们学习利用 shape 方法查看神经网络中变量的维度。
+\begin{enumerate}[(a)]
+	\item 首先来分析示例程序的数据处理流程。涉及变量的第一次操作在 main () 函数中
+	
+	\begin{lstlisting}[style = 1]
+    train_loader, test_loader = load_data(batch_size=64)	
+	\end{lstlisting}
+	
+	\item 之后数据（train\_loader, test\_loader）被送入 train\_epoch 函数和 test\_epoch 函数中。
+	在这两个函数中，数据处理部分如下（这句代码的含义是将数据送入网络中处理）。
+	
+	\begin{lstlisting}[style = 1]
+        output = model(data)   
+	\end{lstlisting}
+	
+	\item model 就是本程序中使用的网络结构，不难发现，它是 train\_epoch 函数和 test\_epoch 函数的一个参数，在 main () 函数被定义：
+	
+	\begin{lstlisting}[style = 1]
+    model = CNN().to(device)
+	\end{lstlisting}
+	
+	\item 由此，我们知道数据的真正处理操作应该在 CNN () 中查找。
+	
+	\begin{lstlisting}[style = 1]
+class CNN(nn.Module):
+	def __init__(self):
+	def forward(self, x):
+	\end{lstlisting}
+	
+	\_\_init()\_\_ 方法表示网络的定义。执行时调用了该方法以初始化网络结构。forward () 方法表示数据在网络中的处理过程。如果我们想知道数据处理的相关信息。就应该在这里寻找。
+	
+	打印维度信息的示例如下
+	
+	\begin{lstlisting}[style = 1]
+class CNN(nn.Module):
+    def forward(self, x):
+		print("Initial dimension of data", x.shape)
+		x = self.pool(torch.relu(self.conv1(x)))
+		print("First convolutional layer -> ReLU -> max - pooling: ", x.shape)
+	\end{lstlisting}
+	
+	编辑代码的 forward 函数：
+	
+	\begin{lstlisting}[style = 1]
+    def forward(self, x):
+		print("Initial dimension of data", x.shape)
+		
+		# First convolutional layer -> ReLU -> max - pooling
+		# -> 32x14x14
+		x = self.pool(torch.relu(self.conv1(x)))  
+		print("First convolutional layer -> ReLU -> max - pooling: ", x.shape)
+		
+		# Second convolutional layer -> ReLU -> max - pooling
+		# -> 64x7x7
+		x = self.pool(torch.relu(self.conv2(x)))  
+		print("Second convolutional layer -> ReLU -> max - pooling: ", x.shape)
+		
+		# Flatten into a one-dimensional vector
+		# -> [batch_size, 64*7*7]
+		x = x.view(-1, 64 * 7 * 7)                
+		print("Flatten into a one-dimensional vector:", x.shape)
+		
+		# First fully connected layer -> ReLU
+		# -> [batch_size, 128]
+		x = torch.relu(self.fc1(x))               
+		print("First fully connected layer -> ReLU:", x.shape)
+		
+		# Dropout
+		x = self.dropout(x)                 
+		print("Dropout:", x.shape)
+		
+		# Second fully connected layer -> ReLU
+		# -> [batch_size, 10]
+		x = self.fc2(x)                           
+		print("Second fully connected layer -> ReLU:", x.shape)
+		
+		return x
+		
+	\end{lstlisting}
+	
+	得到每层尺寸：
+	
+	\begin{lstlisting}[style = 2]
+Initial dimension of data torch.Size([64, 1, 28, 28])	
+First convolutional layer -> ReLU -> max - pooling:  torch.Size([64, 32, 14, 14])
+Second convolutional layer -> ReLU -> max - pooling:  torch.Size([64, 64, 7, 7])
+Flatten into a one-dimensional vector: torch.Size([64, 3136])
+First fully connected layer -> ReLU: torch.Size([64, 128])
+Dropout: torch.Size([64, 128])
+Second fully connected layer -> ReLU: torch.Size([64, 10])
+	\end{lstlisting}
+\end{enumerate}
+
+	\section{模型评估}
+	
+	\colorbox{bg2}{22} 记录程序 CNNv1.py 执行时每个 Epoch 打印的准确率（Accuracy），观察准确率是否随着 Epoch 增加而改变。
+	
+	\begin{lstlisting}[style = 2]
+Epoch 1/10
+Train Loss: 0.2092
+Test Loss: 0.0499, Accuracy: 98.18%
+
+Epoch 2/10
+Train Loss: 0.0787
+Test Loss: 0.0327, Accuracy: 98.96%
+
+Epoch 3/10
+Train Loss: 0.0601
+Test Loss: 0.0271, Accuracy: 99.12%
+
+Epoch 4/10
+Train Loss: 0.0458
+Test Loss: 0.0334, Accuracy: 98.91%
+
+Epoch 5/10
+Train Loss: 0.0409
+Test Loss: 0.0279, Accuracy: 99.19%
+
+Epoch 6/10
+Train Loss: 0.0340
+Test Loss: 0.0217, Accuracy: 99.34%
+
+Epoch 7/10
+Train Loss: 0.0306
+Test Loss: 0.0309, Accuracy: 98.92%
+
+Epoch 8/10
+Train Loss: 0.0256
+Test Loss: 0.0220, Accuracy: 99.33%
+
+Epoch 9/10
+Train Loss: 0.0242
+Test Loss: 0.0268, Accuracy: 99.30%
+
+Epoch 10/10
+Train Loss: 0.0223
+Test Loss: 0.0273, Accuracy: 99.27%
+	\end{lstlisting}
+	
+	准确率大致上随 Epoch 的增加而提升。
+
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{10_0.001_0.5_64_epoch_metrics}
+\end{center}
+
+	\colorbox{bg2}{23} 利用批量手写数字图片评估预训练 CNN 模型的分类准确率。
+
+\begin{lstlisting}[style = 2]
+Epoch 1/10
+Test Loss: 0.0486, Accuracy: 98.34%
+
+Epoch 2/10
+Test Loss: 0.0336, Accuracy: 98.82%
+
+Epoch 3/10
+Test Loss: 0.0321, Accuracy: 98.94%
+
+Epoch 4/10
+Test Loss: 0.0260, Accuracy: 99.11%
+
+Epoch 5/10
+Test Loss: 0.0233, Accuracy: 99.21%
+
+Epoch 6/10
+Test Loss: 0.0235, Accuracy: 99.11%
+
+Epoch 7/10
+Test Loss: 0.0267, Accuracy: 99.16%
+
+Epoch 8/10
+Test Loss: 0.0268, Accuracy: 99.26%
+
+Epoch 9/10
+Test Loss: 0.0286, Accuracy: 99.09%
+
+Epoch 10/10
+Test Loss: 0.0262, Accuracy: 99.21%
+\end{lstlisting}
+
+	随着 Epoch 的增加，测试损失（Test Loss）整体呈下降趋势，同时准确率（Accuracy）逐步上升，说明模型在训练过程中不断优化，对图片的分类能力逐渐增强，模型表现良好。
+	
+	\colorbox{bg2}{24} 利用批量手写数字图片评估预训练 CNN 模型的 top-5 分类准确率。
+	
+	\begin{tcolorbox}[use color stack,breakable,colback=bg, colframe= bg]
+		top-5 Accuracy是指排名前五的类别包含实际结果的准确率。
+	\end{tcolorbox}
+	
+	修改 test\_epoch 函数：
+	
+	\begin{lstlisting}[style = 1]
+def test_epoch(model, device, test_loader, criterion):
+	model.eval()
+	test_loss = 0
+	correct = 0
+	with torch.no_grad(): 
+		for data, target in test_loader:
+			data, target = data.to(device), target.to(device)
+			output = model(data)
+			test_loss += criterion(output, target).item() 
+	
+			# top - 5
+			_,top5_pred = output.topk(5, dim=1)
+			target = target.view(-1, 1).expand_as(top5_pred)
+			correct += (top5_pred == target).sum(dim=1).gt(0).sum().item()
+	
+	test_loss /= len(test_loader)
+	accuracy = 100. * correct / len(test_loader.dataset) 
+	return test_loss, accuracy
+	
+	\end{lstlisting}
+	
+	\begin{lstlisting}[style = 2]
+Epoch 1/10
+Accuracy: 100.00%
+
+Epoch 2/10
+Accuracy: 100.00%
+
+Epoch 3/10
+Accuracy: 100.00%
+
+Epoch 4/10
+Accuracy: 100.00%
+
+Epoch 5/10
+Accuracy: 100.00%
+
+Epoch 6/10
+Accuracy: 100.00%
+
+Epoch 7/10
+Accuracy: 100.00%
+
+Epoch 8/10
+Accuracy: 100.00%
+
+Epoch 9/10
+Accuracy: 100.00%
+
+Epoch 10/10
+Accuracy: 100.00%
+	\end{lstlisting}
+	
+	\colorbox{bg2}{25} 参考示例代码 CNNv0\_run\_time.py，学习如何记录代码执行时间。修改代码 CNNv1.py，
+	\begin{enumerate}[(a)]
+		\item 统计不同 epoch 中 train\_epoch () 的平均执行时间。
+	
+		\item 统计不同 epoch 中 test\_epoch () 的平均执行时间。
+		
+	\colorbox{bg}{注意：统计时应把所有的 print 语句注释掉，重新统计平均执行时间。}
+	
+	\end{enumerate}
+	
+	\begin{lstlisting}[style = 1]
+for epoch in range(1, epochs + 1):
+	print(f"\nEpoch {epoch}/{epochs}")
+	
+	start_time = time.time()
+	train_loss = train_epoch(model, device, train_loader, optimizer, criterion, epoch)
+	end_time = time.time()
+	print(f"train_epoch run_time : {end_time - start_time} s")
+	
+	start_time = time.time()
+	test_loss, accuracy = test_epoch(model, device, test_loader, criterion)
+	end_time = time.time()
+	print(f"test_epoch run_time : {end_time - start_time} s")
+	
+	\end{lstlisting}
+	
+	\begin{lstlisting}[style = 2]
+Epoch 1/10
+train_epoch run_time : 17.119961261749268 s
+test_epoch run_time : 2.4247114658355713 s
+
+Epoch 2/10
+train_epoch run_time : 16.37479591369629 s
+test_epoch run_time : 2.3803415298461914 s
+
+Epoch 3/10
+train_epoch run_time : 16.407638788223267 s
+test_epoch run_time : 2.3796350955963135 s
+
+Epoch 4/10
+train_epoch run_time : 16.41691279411316 s
+test_epoch run_time : 2.3753507137298584 s
+
+Epoch 5/10
+train_epoch run_time : 16.426719188690186 s
+test_epoch run_time : 2.3730411529541016 s
+
+Epoch 6/10
+train_epoch run_time : 16.41120719909668 s
+test_epoch run_time : 2.379579544067383 s
+
+Epoch 7/10
+train_epoch run_time : 16.395546674728394 s
+test_epoch run_time : 2.379957914352417 s
+
+Epoch 8/10
+train_epoch run_time : 16.393556356430054 s
+test_epoch run_time : 2.3798410892486572 s
+
+Epoch 9/10
+train_epoch run_time : 16.400892734527588 s
+test_epoch run_time : 2.3793177604675293 s
+
+Epoch 10/10
+train_epoch run_time : 16.412806272506714 s
+test_epoch run_time : 2.3812742233276367 s	
+	\end{lstlisting}
+\newpage
+\section{自定义测试数据集对模型进行评估}
+
+\colorbox{bg2}{26} 将 “./data/numbersbyMNIST” 目录下图片文件按照改名规则(“[标签]\_[唯一标识].png”)改名。此时程序中可以使用如下代码获得图片对应的标签。
+
+\begin{lstlisting}[style = 1]
+	label = int(self.img_names[idx].split('_')[0])	
+\end{lstlisting}
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=1.0\linewidth]{2c}
+	\caption{修改完名称的图片}
+	\label{fig:2c}
+\end{figure}
+
+\colorbox{bg2}{27} 分析 CNNv2a.py 中创建自定义数据集的代码。当我们使用非库函数提供的标准数据集时，需要编写额外的类函数进行处理。为了降低实验难度，代码中我们已经给出了相应代码，即 CNNv2a.py 中 CustomImageDataset ()。
+
+\begin{lstlisting}[style = 1]
+class CustomImageDataset(Dataset):
+    def __init__(self, img_dir, transform=None):
+    def _validate_filenames(self):
+    def __len__(self):
+    def __getitem__(self, idx):	
+\end{lstlisting}
+
+\begin{enumerate}[(a)]
+	\item \_\_init\_\_ : 采用列表推导式筛选出目录中所有.png/.jpg/.jpeg 格式的图像文件，随后调用内部验证方法检查文件命名规范性。
+	
+	\begin{lstlisting}[style = 1]
+def __init__(self, img_dir, transform=None):
+	self.img_dir = img_dir
+	self.img_names = [f for f in os.listdir(img_dir) if f.endswith(('.png', '.jpg', '.jpeg'))]
+	self.transform = transform
+	self._validate_filenames()
+	\end{lstlisting}
+	
+	\item \_validate\_filenames : 文件名验证机制，通过下划线分割文件名，并检测首段是否为纯数字。
+
+\begin{lstlisting}[style = 1]
+def _validate_filenames(self):
+	for name in self.img_names:
+		parts = name.split('_')
+		if len(parts) < 1 or not parts[0].isdigit():
+			raise ValueError(f"The file name '{name}' has an incorrect format!")
+\end{lstlisting}
+
+	\item \_\_getitem\_\_ : 进行数据获取与处理。
+	
+	\begin{lstlisting}[style = 1]
+def __getitem__(self, idx):
+	img_path = os.path.join(self.img_dir, self.img_names[idx])
+
+	image = cv2.imread(img_path)
+	if image is None:
+	raise ValueError(f"Unable to read the image: {img_path}")
+	image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+	
+	label = int(self.img_names[idx].split('_')[0])
+	
+	if self.transform:
+		image = self.transform(image)
+
+	return image, label
+	\end{lstlisting}
+	
+	\item \_\_len\_\_ : 返回图像文件列表长度，为 DataLoader 提供准确的样本总量信息。
+	
+	\begin{lstlisting}[style = 1]
+def __len__(self):
+	return len(self.img_names)
+	\end{lstlisting}
+\end{enumerate}
+
+\colorbox{bg2}{28} 补全 CNNv2a.py 中 deal\_data () 函数，实现自定义数据集的识别。
+
+5.5.2 节训练的模型所使用的数据集中，图像为 1 个通道（黑白图像）、图像尺寸为 28 $\times$ 28 像素；而 “./data/numbersbyMNIST” 目录下的图片是 3 个通道（彩色图像）、图像尺寸为 256 $\times$ 256 像素，因此 5.5.2 节训练的模型不能直接处理，这里需要我们进行一些数据的预处理。
+
+\begin{lstlisting}[style = 1]
+def deal_data(data_dir, batch_size=1):
+	"""
+	Build data preprocessing pipeline and create data loader
+	data_dir: Path to the data folder
+	batch_size: Number of samples loaded per batch
+	"""
+
+	# Define image preprocessing steps (order is crucial!)
+	transform = transforms.Compose([
+		# Convert numpy array to PIL Image format
+		transforms.ToPILImage(),
+		# Resize image so shortest side is 28 pixels (maintain aspect ratio)
+		transforms.Resize(28),
+		# Center crop to 28x28 pixels (ensure consistent size)
+		transforms.CenterCrop(28),
+		# Convert to single-channel grayscale (MNIST is grayscale)
+		transforms.Grayscale(),
+		# Enhance contrast by 3x (make digits clearer)
+		transforms.ColorJitter(contrast=(3, 3)),
+		# Invert colors (white background -> black background)
+		transforms.Lambda(lambda x: transforms.functional.invert(x)),
+		# Convert to Tensor and normalize to [0.0, 1.0]
+		transforms.ToTensor(),
+		# Normalize using MNIST mean and standard deviation
+		transforms.Normalize((0.1307,), (0.3081,))
+	])
+	
+	# Create dataset instance
+	dataset = CustomImageDataset(
+		img_dir=data_dir,
+		transform=transform
+	)
+	
+	# Create data loader
+	loader = DataLoader(
+		dataset,
+		batch_size=batch_size,
+		shuffle=False,       # No need to shuffle during testing
+		num_workers=2        # Use 2 subprocesses for data loading (faster)
+	)
+	
+	return loader
+\end{lstlisting}
+
+\newpage
+\section{对真实手写的数字进行分类}
+
+\colorbox{bg2}{30} 根据图片上的数字修改图片名称，以便上述代码可以识别图片所属类别（标签）。类似 5.5.2 节，补全 CNNv2b.py 中 deal\_data () 函数。记录对 “./data/numbersbyHAND” 目录图片手写数字识别的结果。
+
+\begin{lstlisting}[style = 1]
+# Define image preprocessing steps (the order is strictly designed according to MNIST specifications)
+transform = transforms.Compose([
+	# 1. Convert the numpy array to PIL image format (assuming the input is a numpy array)
+	transforms.ToPILImage(),
+	# 2. Resize the image (scale the shorter side to 28 pixels while maintaining the aspect ratio)
+	transforms.Resize(28),
+	# 3. Center - crop to ensure the size is strictly 28x28
+	transforms.CenterCrop(28),
+	# 4. Convert to a single - channel grayscale image (align with MNIST format)
+	transforms.Grayscale(),
+	# 5. Enhance the contrast (use ColorJitter to enhance the contrast by 3 times)
+	transforms.ColorJitter(contrast=(3, 3)),
+	# 6. Invert the color (from white background with black text to black background with white text, using the PIL's invert operation)
+	transforms.Lambda(lambda x: transforms.functional.invert(x)),
+	# 7. Convert to Tensor and automatically normalize to the range [0.0, 1.0]
+	transforms.ToTensor(),
+	# 8. Normalize (using the official MNIST statistical parameters)
+	transforms.Normalize((0.1307,), (0.3081,))
+])
+\end{lstlisting}
+
+\begin{tcolorbox}[use color stack,breakable, colback=bg, colframe= bg]
+	\begin{itemize}
+		\item 运行代码 CNNv2b.py 时，出现报错：
+		
+		显示无法读取图像：
+		
+ValueError: 无法读取图像：d:\textbackslash ... \textbackslash data \textbackslash numbersbyHAND \textbackslash 0.png 
+
+		然后发现是因为路径中有中文，所以报错。
+		
+		修改之后，可以运行了。
+	\end{itemize}
+\end{tcolorbox}
+
+提交到 GPU 集群上，输出结果为：
+
+\begin{lstlisting}[style = 2]
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 9
+True label: 9, Predicted result: 8
+True label: 8, Predicted result: 8
+True label: 0, Predicted result: 0
+True label: 4, Predicted result: 8
+True label: 2, Predicted result: 2
+True label: 6, Predicted result: 6
+True label: 3, Predicted result: 3
+True label: 7, Predicted result: 8
+Model Accuracy: 60.0%
+\end{lstlisting}
+
+\newpage
+\section{模型调优：超参数调整与模型微调}
+
+\colorbox{bg2}{31} 修改 5.5.2 小节所设计神经网络的超参数，记录模型准确率的变化。
+
+\begin{enumerate}[(a)]
+	\item 增加或减少训练轮数（epoch）
+	\item 调整学习率（lr）
+	\item 改变 dropout 概率
+	\item 改变 batch\_size 大小
+\end{enumerate}
+
+修改后完成表 2 记录（每个参数应该变更 2 次以上）
+
+\begin{table}[htbp]
+	\centering
+	\caption{超参数调整实验结果记录}
+	%\label{tab:hyperparameter_accuracy}
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		\multicolumn{4}{|c|}{超参数组合} & \multicolumn{2}{c|}{准确率} \\
+		\hline
+		epoch & lr & dropout & batch\_size & 训练集 & 测试集 \\
+		\hline
+		10 & 0.001 & 0.5 & 64 & 99.28 & 99.48 \\ \hline
+		100 & 0.001 & 0.5 & 64 & 98.80 & 99.16  \\ \hline
+		1000 & 0.001 & 0.5 & 64 & 99.91 & 99.34 \\ \hline
+		3 & 0.001 & 0.5 & 64 & 98.26 & 98.97 \\ \hline
+		10 & 0.01 & 0.5 & 64 & 98.50 & 98.94 \\ \hline
+		10 & 0.1 & 0.5 & 64 & 94.52 & 96.92 \\ \hline
+		10 & 0.0001 & 0.5 & 64 & 95.56 & 97.79 \\ \hline
+		10 & 0.005 & 0.5 & 64 & 98.33 & 98.81 \\ \hline
+		10 & 0.001 & 0 & 64 & 95.66 & 99.13 \\ \hline
+		10 & 0.001 & 0.3 & 64 & 99.28 & 99.29 \\ \hline
+		10 & 0.001 & 0.8 & 64 & 99.25 & 99.21 \\ \hline
+		10 & 0.001 & 0.5 & 128 & 99.13 & 99.13 \\ \hline
+		10 & 0.001 & 0.5 & 32 & 99.22 & 99.27 \\ \hline
+		10 & 0.001 & 0.5 & 16 & 99.17 & 99.08 \\ \hline
+		10 & 0.001 & 0.5 & 256 & 98.97 & 99.28 \\ \hline
+		10 & 0.001 & 0.5 & 8 & 99.08 & 99.14 \\ \hline
+		100 & 0.01 & 0.5 & 64 & 95.77 & 97.14 \\ \hline
+		100 & 0.1 & 0.5 & 64 & 10.25 & 10.28 \\ \hline
+	\end{tabular}
+\end{table}
+
+\begin{tcolorbox}[use color stack,breakable,breakable,colback=bg, colframe= bg]
+	\begin{itemize}
+		\item 代码中并没有计算训练集的准确率，因此修改代码；
+		
+\begin{lstlisting}[style = 1]
+def train_epoch(model, device, train_loader, optimizer, criterion, epoch):
+	model.train() 
+	running_loss = 0.0
+	for batch_idx, (data, target) in enumerate(train_loader):
+		data, target = data.to(device), target.to(device)
+	
+		optimizer.zero_grad()
+		output = model(data)
+		loss = criterion(output, target)
+		loss.backward()
+		optimizer.step()   
+		##  
+		pred = output.argmax(dim=1, keepdim=True)    
+		correct += pred.eq(target.view_as(pred)).sum().item() 
+		
+		running_loss += loss.item()
+		global_step = epoch * len(train_loader) + batch_idx
+	
+	avg_loss = running_loss / len(train_loader)
+	accuracy = 100. * correct / len(train_loader.dataset)
+	
+	return avg_loss, accuracy
+
+\end{lstlisting}
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[use color stack,breakable,colback=bg, colframe= bg]
+	\begin{itemize}
+	\item 在 GPU 集群里运行 CNNv1.py 时，出现报错：
+	
+\begin{lstlisting}[style = 2]
+PermissionError: [Errno 13] Permission denied: './data'
+\end{lstlisting}
+	
+	这是因为下载 MNIST 数据集时没有修改目录的权限，于是把下载好的数据集上传，直接使用。
+	
+	修改代码：
+	
+	\begin{lstlisting}[style = 1]
+train_dataset = torchvision.datasets.MNIST(
+	root='./data', train=True, download=False, transform=transform)
+test_dataset = torchvision.datasets.MNIST(
+	root='./data', train=False, download=False, transform=transform)
+	\end{lstlisting}
+	
+	（把 download 改为 False）
+	
+	但是，修改后程序找不到我下好的数据集，于是换种方法，修改权限：
+	
+	在 MobaXterm 中，可以修改：
+	
+	\begin{center}
+		\includegraphics[width=0.7\linewidth]{2d}
+	\end{center}
+	
+	但是还是不行。。。
+	\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[use color stack,breakable, colback=bg, colframe= bg]
+	询问助教后，得知不要用相对路径。
+	
+	
+\end{tcolorbox}
+
+\colorbox{bg2}{32} 阅读 Pytorch 官网关于优化器的说明，了解 Pytorch 提供了哪些优化算法。
+
+\begin{itemize}
+	\item Adadelta:Implements Adadelta algorithm.
+	\item Adafactor:Implements Adafactor algorithm.
+	\item Adagrad:Implements Adagrad algorithm.
+	\item Adam:Implements Adam algorithm.
+	\item AdamW:Implements AdamW algorithm, where weight decay does not accumulate in the momentum nor variance.
+	\item SparseAdam:SparseAdam implements a masked version of the Adam algorithm suitable for sparse gradients.
+	\item Adamax:Implements Adamax algorithm (a variant of Adam based on infinity norm).
+	\item ASGD:Implements Averaged Stochastic Gradient Descent.
+	\item LBFGS:Implements L-BFGS algorithm.
+	\item NAdam:Implements NAdam algorithm.
+	\item RAdam:Implements RAdam algorithm.
+	\item RMSprop:Implements RMSprop algorithm.
+	\item Rprop:Implements the resilient backpropagation algorithm.
+	\item SGD:Implements stochastic gradient descent (optionally with momentum).
+\end{itemize}
+
+\colorbox{bg2}{33} 阅读示例程序 CNNv1\_finetune\_TensorBoard.py，该示例程序在 5.5.2 节训练神经网络模型基础上，仅对最后一个全连接层（fc1）的参数重新训练。main () 函数中如下代码完成了微调的设置。（该示例程序中用到了 5.2.8 中将要学习的 TensorBoard，可忽略相关代码，不影响对微调相关代码的理解）
+
+\begin{lstlisting}[style = 1]
+# Freeze the gradients of the model parameters
+	feature_extract = True
+	set_parameter_requires_grad(model, feature_extract)
+	# Modify the model
+	num_ftrs = model.fc2.in_features
+	model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+\end{lstlisting}
+
+\begin{lstlisting}[style = 1]
+def set_parameter_requires_grad(model, feature_extracting):
+	if feature_extracting:
+		for param in model.parameters():
+			param.requires_grad = False
+\end{lstlisting}
+
+\colorbox{bg2}{34} 运行示例程序 CNNv1\_finetune\_TensorBoard.py，该示例程序会把微调后的模型保存为 “./model/mnist\_finetune\_cnn.pth”。
+\begin{enumerate}[(a)]
+	\item 修改 5.2.6 小节得到的 CNNv2b.py，对比其与微调前模型（5.5.2 节训练的神经网络）在对 “./data/numbersbyHAND” 目录下图片分类时的准确率。是不是有巨大的进步？
+	
+	修改了代码，进行微调。
+\begin{tcolorbox}[use color stack,use color stack, breakable, colback=bg, colframe= bg]
+\begin{lstlisting}[style = 1]
+def main():
+	# Get the absolute path of the current script directory (critical for PBS system execution!)
+	script_dir = os.path.dirname(os.path.abspath(__file__))
+	
+	# Main program entry point
+	# Select device: use GPU if available, otherwise use CPU
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	
+	# Path to the pre-trained model file
+	model_path = os.path.join(script_dir, "model/mnist_cnn.pth")
+	
+	# Instantiate the CNN model and move it to the selected device
+	model = CNN().to(device)
+	
+	# Load pre-trained weights
+	model.load_state_dict(torch.load(model_path))
+	
+	# Path to the test image directory
+	# image_path = "./data/numbersbyMNIST/label"
+	image_path = os.path.join(script_dir, "data/numbersbyHAND")
+	
+	# Freeze model parameters (if feature extraction is enabled)
+	feature_extract = True
+	set_parameter_requires_grad(model, feature_extract)
+	
+	# Modify the final fully connected layer for transfer learning
+	num_ftrs = model.fc2.in_features
+	model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+	
+	# Create data loader for test dataset
+	test_loader = deal_data(image_path)
+	
+	# Evaluate the model
+	accuracy = test(model, device, test_loader)
+	
+	# Print the final accuracy
+	print(f'Model Accuracy: {accuracy:.1f}%')
+\end{lstlisting}
+\end{tcolorbox}
+
+\begin{tcolorbox}[use color stack,breakable, colback=bg, colframe= bg]
+	但是出现了报错：(350)
+	
+	\begin{lstlisting}[style = 2]
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument mat1 in method wrapper_CUDA_addmm)	
+	\end{lstlisting}
+	
+	原来是因为添加了 fc2 层后，未将模型移到 GPU 上，仍在 GPU 上。
+	
+	再修改一下：
+	
+\begin{lstlisting}[style = 1]
+# Modify the model structure (add a new fc2 layer)
+num_ftrs = model.fc2.in_features
+model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+# Critical modification: Move the entire model to the target device after modifying the model
+model = model.to(device)
+\end{lstlisting}
+
+\end{tcolorbox}
+
+\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+	然后发现准确率很离谱：
+	
+	\begin{lstlisting}[style = 2]
+True label: 1, Predicted result: 6
+True label: 5, Predicted result: 6
+True label: 9, Predicted result: 6
+True label: 8, Predicted result: 6
+True label: 0, Predicted result: 6
+True label: 4, Predicted result: 6
+True label: 2, Predicted result: 6
+True label: 6, Predicted result: 6
+True label: 3, Predicted result: 6
+True label: 7, Predicted result: 6
+Model Accuracy: 10.0%
+	\end{lstlisting}
+	
+	推测是模型没有接受训练，然后修改了一下代码:
+	
+	\begin{lstlisting}[style = 1]
+def main():
+	script_dir = os.path.dirname(os.path.abspath(__file__))
+	
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	
+	model_path = os.path.join(script_dir, "model/mnist_cnn.pth")
+	
+	model = CNN().to(device)
+	
+	feature_extract = True
+	set_parameter_requires_grad(model, feature_extract)
+	
+	num_ftrs = model.fc2.in_features
+	model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+	
+	model = CNN().to(device)
+	
+	model.load_state_dict(torch.load(model_path))
+	
+	# image_path = "./data/numbersbyMNIST/label"
+	image_path =  os.path.join(script_dir, "data/numbersbyHAND")
+	
+	test_loader = deal_data(image_path)
+	
+	accuracy = test(model, device, test_loader)
+	
+	print(f'Model Accuracy: {accuracy:.1f}%')
+\end{lstlisting}
+
+	我懂了，应该是在 CNNv1.py 里面修改，然后把 model 保存下来，最后再运行 CNNv2b.py 直接运用其中的 mnist\_cnn.pth。
+	
+	好像也不对，训练出来的模型准确率为 10.0\% 左右。
+	
+	那么，应该是修改 CNNv2b.py 中运用的模型，直接用模型 'mnist\_finetune\_cnn.pth' 。
+	
+	\begin{lstlisting}[style = 1]
+    model_path = os.path.join(script_dir, "model/mnist_finetune_cnn.pth")
+	\end{lstlisting}
+	
+	但是，模型 'mnist\_finetune\_cnn.pth' 的准确率很低：
+	
+	\begin{lstlisting}[style = 2]
+Epoch 10/10
+run_time (epoch): 0.06516885757446289 s
+Train Loss: 1.9404
+Test Loss: 1.7563, Accuracy: 43.01%
+	\end{lstlisting}
+\end{tcolorbox}
+	先运行程序 CNNv1\_finetune\_TensorBoard.py，得到微调后的模型 'mnist\_finetune\_ cnn.pth'。
+	
+	修改 CNNv2b.py 中运用的模型，直接用模型 'mnist\_finetune\_cnn.pth' 。
+	
+	\begin{lstlisting}[style = 1]
+	model_path = os.path.join(script_dir, "model/mnist_finetune_cnn.pth")
+	\end{lstlisting}
+	
+	运行结果：
+	
+	\begin{lstlisting}[style = 2]
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 5
+True label: 9, Predicted result: 9
+True label: 8, Predicted result: 8
+True label: 0, Predicted result: 0
+True label: 4, Predicted result: 5
+True label: 2, Predicted result: 8
+True label: 6, Predicted result: 6
+True label: 3, Predicted result: 3
+True label: 7, Predicted result: 7
+Model Accuracy: 80.0%
+	\end{lstlisting}
+	
+	准确率从 60.0\% 提升到 80.0\%，有巨大的进步。
+	
+	\item 重新找几张手写体数字的图片，测试一下模型分类准确率。准确率有明显变化吗？为什么？
+	
+	我自己手写了 10 张图片，新建了一个文件夹 "numbersbyCMZ"，修改 CNNv2b.py 让模型给这个文件夹里的手写数字图片进行分类。
+	
+	\begin{lstlisting}[style = 1]
+	image_path =  os.path.join(script_dir, "data/numbersbyCMZ")
+	\end{lstlisting}
+	
+	\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+		我用自己做的图片，分类的准确率极低：
+		
+		\begin{lstlisting}[style = 2]
+True label: 8, Predicted result: 5
+True label: 4, Predicted result: 5
+True label: 0, Predicted result: 6
+True label: 5, Predicted result: 6
+True label: 1, Predicted result: 0
+True label: 9, Predicted result: 5
+True label: 7, Predicted result: 5
+True label: 3, Predicted result: 5
+True label: 6, Predicted result: 5
+True label: 2, Predicted result: 0
+Model Accuracy: 0.0%	
+		\end{lstlisting}
+		
+		对比了自己数据的分辨率与助教提供的，发现自己的数据分辨率过高了（在 1000 $\times$ 1000）以上，所以很可能是图片在处理的过程中，只能得到一块小小的，几乎没有数据的图片。
+		
+		于是重新做数据集，上次是对每个数字逐个拍照，这次先拍个大合影，再逐个裁剪出来。
+		
+	\end{tcolorbox}
+	
+\begin{center}		
+	\includegraphics[width=1.0\linewidth]{2e}
+\end{center}
+
+\begin{lstlisting}[style = 2]
+True label: 2, Predicted result: 5
+True label: 6, Predicted result: 3
+True label: 3, Predicted result: 7
+True label: 7, Predicted result: 7
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 7
+True label: 9, Predicted result: 8
+True label: 8, Predicted result: 5
+True label: 0, Predicted result: 7
+True label: 4, Predicted result: 4
+Model Accuracy: 30.0%
+\end{lstlisting}
+
+	准确率有明显变化。可能是因为新图片与微调数据集差异较大，如字体风格不同、书写质量差异大等，模型泛化能力不够，准确率下降。
+
+\end{enumerate}
+\colorbox{bg2}{35} 修改 5.2.6 小节得到的 CNNv2b.py，把模型中 conv1、conv2、fc1、fc2 层的参数取几个打印出来，与微调前的模型对比一下，验证是否与预期一致。如果忘记了怎么查看模型各层的参数，请回顾 5.5.2 小节。
+
+修改 CNNv2b.py:
+\begin{lstlisting}[style = 1]
+def get_model_inf(model):
+    conv1_weight = model.conv1.weight
+    conv1_bias = model.conv1.bias
+    conv2_weight = model.conv2.weight
+    conv2_bias = model.conv2.bias
+    fc1_weight = model.fc1.weight
+    fc1_bias = model.fc1.bias
+    fc2_weight = model.fc2.weight
+    fc2_bias = model.fc2.bias
+    print(f'Conv1 Weight[7]: {conv1_weight[7]}')
+    print(f'Conv1 Bias[6]: {conv1_bias[6]}')
+    print(f'Conv2 Weight[7][8]: {conv2_weight[7][8]}')
+    print(f'Conv2 Bias[6]: {conv2_bias[6]}')
+    print(f'fc1 Weight[7][8]: {fc1_weight[7][8]}')
+    print(f'fc1 Bias[6]: {fc1_bias[6]}')
+    print(f'fc2 Weight[7][8]: {fc2_weight[7][8]}')
+    print(f'fc2 Bias[5]: {fc2_bias[5]}')
+    return
+\end{lstlisting}
+
+\begin{lstlisting}[style = 1]
+	model = CNN().to(device)
+	model.load_state_dict(torch.load(model_path))
+	get_model_inf(model)
+\end{lstlisting}
+
+微调后的模型：
+\begin{lstlisting}[style = 2]
+Conv1 Weight[7]: tensor([[[-0.0940,  0.2481,  0.3952],
+         [-0.4008, -0.1578,  0.2609],
+         [-0.2080, -0.3428,  0.0533]]], device='cuda:0',
+       grad_fn=<SelectBackward0>)
+Conv1 Bias[6]: -0.12343847006559372
+Conv2 Weight[7][8]: tensor([[-0.0739, -0.0186, -0.0028],
+        [-0.1368, -0.1582, -0.0505],
+        [ 0.0584,  0.0595, -0.0423]], device='cuda:0',
+       grad_fn=<SelectBackward0>)
+Conv2 Bias[6]: -0.03481341898441315
+fc1 Weight[7][8]: 0.01368795894086361
+fc1 Bias[6]: -0.026567747816443443
+fc2 Weight[7][8]: 0.05153492093086243
+fc2 Bias[5]: -0.003915688488632441
+\end{lstlisting}
+
+微调前的模型：
+\begin{lstlisting}[style = 2]
+Conv1 Weight[7]: tensor([[[-0.0940,  0.2481,  0.3952],
+         [-0.4008, -0.1578,  0.2609],
+         [-0.2080, -0.3428,  0.0533]]], device='cuda:0',
+       grad_fn=<SelectBackward0>)
+Conv1 Bias[6]: -0.12343847006559372
+Conv2 Weight[7][8]: tensor([[-0.0739, -0.0186, -0.0028],
+        [-0.1368, -0.1582, -0.0505],
+        [ 0.0584,  0.0595, -0.0423]], device='cuda:0',
+       grad_fn=<SelectBackward0>)
+Conv2 Bias[6]: -0.03481341898441315
+fc1 Weight[7][8]: 0.01368795894086361
+fc1 Bias[6]: -0.026567747816443443
+fc2 Weight[7][8]: 0.0895562544465065
+fc2 Bias[5]: -0.10980784893035889
+\end{lstlisting}
+
+由于 'mnist\_finetune\_cnn.pth' 是在 'mnist\_cnn.pth' 的基础上，仅对 fc2 层进行修改得到的，所以应该除了 fc2 层，两模型的参数都一样，实际输出符合预期。
+
+\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+	刚开始我试了好多次，发现这两个模型的参数完全不同，也重新训练了这两个模型，直到我让连续打印了同一个模型，发现输出的参数也完全不同（），发现是我修改错了：
+	
+	\begin{lstlisting}[style = 1]
+	model = CNN().to(device)
+	get_model_inf(model)	
+	\end{lstlisting}
+	
+	都没把模型搬过来就打印参数了（）
+\end{tcolorbox}
+
+\colorbox{bg2}{36} 修改示例程序 CNNv1\_finetune\_TensorBoard.py，设置仅对 5.5.2 节训练神经网络模型的 fc1 层参数进行更新。试试效果。
+
+
+\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+修改代码，把 fc2 改成 fc1。
+
+\begin{lstlisting}[style = 1]
+    num_ftrs = model.fc1.in_features
+    model.fc1 = nn.Linear(in_features=128, out_features=10, bias=True)
+\end{lstlisting}
+
+发现报错了：
+
+\begin{lstlisting}[style = 2]
+RuntimeError: mat1 and mat2 shapes cannot be multiplied (1x3136 and 128x10)
+\end{lstlisting}
+
+是因为 fc1 与 fc2 的尺寸不一样，而我没有修改这一点。
+\end{tcolorbox}
+
+修改代码：
+
+\begin{lstlisting}[style = 1]
+    num_ftrs = model.fc1.in_features
+    model.fc1 = nn.Linear(in_features=64 * 7 * 7, out_features=128, bias=True)
+\end{lstlisting}
+
+
+运行结果（使用 numbersbyHAND）：
+
+\begin{lstlisting}[style = 2]
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 5
+True label: 9, Predicted result: 9
+True label: 8, Predicted result: 8
+True label: 0, Predicted result: 0
+True label: 4, Predicted result: 4
+True label: 2, Predicted result: 2
+True label: 6, Predicted result: 6
+True label: 3, Predicted result: 3
+True label: 7, Predicted result: 7
+Model Accuracy: 100.0%
+\end{lstlisting}
+
+（使用 numbersbyCMZ）：
+\begin{lstlisting}[style = 2]
+True label: 2, Predicted result: 5
+True label: 6, Predicted result: 1
+True label: 3, Predicted result: 5
+True label: 7, Predicted result: 1
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 1
+True label: 9, Predicted result: 1
+True label: 8, Predicted result: 1
+True label: 0, Predicted result: 0
+True label: 4, Predicted result: 1
+Model Accuracy: 20.0%
+\end{lstlisting}
+
+
+\colorbox{bg2}{37*} 修改示例程序 CNNv1\_finetune\_TensorBoard.py，仅修改 5.5.2 节训练神经网络模型的 fc2 层，但采用与示例不同的学习率。试试效果。
+
+修改学习率：
+
+\begin{lstlisting}[style = 1]
+    criterion = nn.CrossEntropyLoss() 
+    optimizer = optim.Adam(model.parameters(), lr=0.01)
+\end{lstlisting}
+
+运行结果（使用 numbersbyHAND）：
+
+\begin{lstlisting}[style = 2]
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 5
+True label: 9, Predicted result: 9
+True label: 8, Predicted result: 8
+True label: 0, Predicted result: 0
+True label: 4, Predicted result: 4
+True label: 2, Predicted result: 2
+True label: 6, Predicted result: 6
+True label: 3, Predicted result: 3
+True label: 7, Predicted result: 7
+Model Accuracy: 100.0%
+\end{lstlisting}
+
+（使用 numbersbyCMZ）：
+\begin{lstlisting}[style = 2]
+True label: 2, Predicted result: 8
+True label: 6, Predicted result: 3
+True label: 3, Predicted result: 8
+True label: 7, Predicted result: 9
+True label: 1, Predicted result: 1
+True label: 5, Predicted result: 5
+True label: 9, Predicted result: 4
+True label: 8, Predicted result: 8
+True label: 0, Predicted result: 0
+True label: 4, Predicted result: 4
+Model Accuracy: 50.0%
+\end{lstlisting}
+
+\newpage
+\section{基于 TensorBoard 对模型做可视化分析}
+\colorbox{bg2}{38} 阅读 CNNv1\_TensorBoard.py 代码，搜索 “SummaryWriter”，查看相关代码。
+
+\begin{lstlisting}[style = 1]
+from torch.utils.tensorboard import SummaryWriter
+	writer = SummaryWriter(log_dir)
+\end{lstlisting}
+
+\colorbox{bg2}{39} 启动 TensorBoard。
+
+按照手册上的步骤，成功启动 TensorBoard。
+
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{2f}
+\end{center}
+
+
+\colorbox{bg2}{40} 运行示例代码 “CNNv1\_TensorBoard.py” 后，观察标量（Scalars）的可视化结果。
+
+\begin{figure}
+	\centering
+	\includegraphics[width=1.0\linewidth]{2g}
+	\caption{40\_Scalars-1}
+	\label{fig:2g}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=1.0\linewidth]{2h}
+	\caption{40\_Scalars-2}
+	\label{fig:2h}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=1.0\linewidth]{2i}
+	\caption{40\_Scalars-3}
+	\label{fig:2i}
+\end{figure}
+
+\colorbox{bg2}{41} 运行示例代码 “CNNv1\_TensorBoard.py” 后，观察图像（Images）的可视化结果。
+
+\begin{figure}
+	\centering
+	\includegraphics[width=1.0\linewidth]{2j}
+	\caption{41\_Image}
+	\label{fig:2j}
+\end{figure}
+
+\colorbox{bg2}{42}  运行示例代码 “CNNv1\_TensorBoard.py” 后，观察计算图（Graphs）的可视化结果。
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\linewidth]{2k}
+	\caption{42\_Graphs}
+	\label{fig:2k}
+\end{figure}
+
+\section{*其他 MINST 手写体识别示例}
+
+\colorbox{bg2}{43*}  阅读 pytorch 官方提供的 MINST 手写体识别示例。
+
+\url{https://github.com/pytorch/examples/tree/main/mnist}
+
+\url{https://github.com/pytorch/examples/tree/main/mnist_rnn}
+
+\url{https://github.com/pytorch/examples/tree/main/mnist_forward_forward}
+
+\url{https://github.com/pytorch/examples/tree/main/mnist_hogwild}
+
+已阅读。
+\clearpage
+\typeout{END_CHAPTER "intro" \theabspage}

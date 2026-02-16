@@ -1,0 +1,315 @@
+\chapter{思考题}
+\label{Thinking question}
+
+\typeout{START_CHAPTER "notation" \theabspage}
+
+\colorbox{bg2}{56} 根据 5.5.1 节实验结果，使用 RGB 色彩空间表示的图像，若某个颜色分量丢失，图像会发生什么变化？
+
+\begin{lstlisting}[style = 1]
+from PIL import Image
+from torchvision import transforms
+import matplotlib.pyplot as plt
+
+im = Image.open("img04.jpg")
+
+im1 = im
+im1_tensor = transforms.functional.pil_to_tensor(im1)
+im1_tensor[0] = 0
+im1 = transforms.functional.to_pil_image(im1_tensor)
+
+im2 = im
+im2_tensor = transforms.functional.pil_to_tensor(im2)
+im2_tensor[1] = 0
+im2 = transforms.functional.to_pil_image(im2_tensor)
+
+im3 = im
+im3_tensor = transforms.functional.pil_to_tensor(im3)
+im3_tensor[2] = 0
+im3 = transforms.functional.to_pil_image(im3_tensor)
+
+plt.figure(figsize= (20, 5))
+plt.subplot(141)
+plt.imshow(im)
+plt.subplot(142)
+plt.imshow(im1)
+plt.subplot(143)
+plt.imshow(im2)
+plt.subplot(144)
+plt.imshow(im3)
+plt.show()
+\end{lstlisting}
+
+\begin{center}		
+	\includegraphics[width=1.0\linewidth]{6a}
+\end{center}
+
+在 RGB 色彩空间中，图像颜色由红（R）、绿（G）、蓝（B）三通道分量混合而成。
+
+\begin{itemize}
+	\item 丢失 R 分量（im1）：图像失去红色调参与，色彩偏向绿 + 蓝混合的青、蓝绿色系 。比如原图中红色建筑、景物，会因缺红色补偿，呈现偏青 / 蓝绿的视觉效果，整体画面 “暖色调缺失”，偏冷色。
+	
+	\item 丢失 G 分量（im2）：图像失去绿色调参与，色彩偏向红 + 蓝混合的品红、紫红色系 。像绿植、草地等原本含绿色的区域，会因缺绿，呈现偏粉紫 / 品红的色调，画面 “自然绿色感消失”，偏艳丽。
+	
+	 \item 丢失 B 分量（im3）：图像失去蓝色调参与，色彩偏向红 + 绿混合的黄、橙红色系 。例如蓝天、水面等蓝色区域，会因缺蓝，呈现偏黄 / 橙红的色调，画面 “冷蓝色感消失”，偏暖黄。
+\end{itemize}
+
+当 RGB 图像丢失某颜色分量（如 R/G/B 通道置 0 ），图像会因剩余两通道主导混色，出现色偏严重、色彩种类减少、视觉风格剧变。
+
+\colorbox{bg2}{57} 根据 5.5.2 小结实验结果，并阅读官网关于 Conv2d () 的说明：
+
+Conv2d —PyTorch 2.6 documentation 
+
+\url{https://pytorch.org/docs/stable/generated/torch.nn.Conv2d.html}
+
+分析笔者预训练的 CNN 神经网络模型的输入层 (Conv2d-1 层), 使用的是：有效 (valid) 卷积 / 窄卷积、全 (full) 卷积 / 宽卷积、相同 (same) 卷积 / 等宽卷积，哪一种？。
+
+在PyTorch的\verb|nn.Conv2d|中，卷积模式由\verb|padding|（填充）、\verb|kernel_size|（卷积核大小）、\verb|stride|（步长）共同决定：
+
+\[
+H_{\text{out}} = \left[ \frac{H_{\text{in}} + 2 \times \text{padding} - \text{kernel\_size}}{\text{stride}} \right] + 1 \notag
+\]
+（$H_{\text{in}}$是输入特征图高度，$H_{\text{out}}$是输出高度）
+
+\begin{itemize}
+	
+	\item \textbf{有效(valid)卷积}：\verb|padding=0|，不填充，输出尺寸会缩小。
+	
+	\item \textbf{全(full)卷积}：需 \verb|padding| 足够大让卷积核完全覆盖输入所有可能位置。
+	
+	\item \textbf{相同(same)卷积}：通过设置\verb|padding|，让输出尺寸与输入尺寸相同（或按步长比例匹配）。
+	
+\end{itemize}
+
+CNNv1.py 代码中：
+
+\begin{lstlisting}[style = 1]
+	self.conv1 = nn.Conv2d(in_channels=1, out_channels=32, kernel_size=3, stride=1, padding=1)	
+\end{lstlisting}
+
+输入MNIST图像尺寸是 $28 \times 28$ （灰度图，通道1），则：
+
+\[
+H_{\text{out}} = \left[ \frac{28 + 2 \times 1 - 3}{1} \right] + 1 = \left[ 28 + 2 - 3 \right] + 1 = 27 + 1 = 28
+\]
+输出尺寸和输入一致（$28 \times 28$），符合\textbf{相同(same)卷积}的特征（通过\verb|padding=1|让输出与输入尺寸匹配，且\verb|stride=1|时严格相同）。
+
+故，采用的是 \textbf{相同(same)卷积} 。
+
+\colorbox{bg2}{58} 根据 5.5.2 小结实验结果，在使用笔者预训练的 CNN 模型预测手写数字时，图像预处理过程如果去掉如下处理步骤，预测的结果是否发生了变化？如果发生了变化，请分析原因。
+
+\begin{lstlisting}[style = 1]
+transforms.Lambda(lambda x: transforms.functional.invert(x))
+\end{lstlisting}
+
+\begin{tabular}{|c|c|c|}
+	\hline
+	实际数字 & 预测标签 & 概率值 \\
+	\hline
+	0 & 6 & 74.24\% \\
+	\hline
+	1 & 4 & 69.41\% \\
+	\hline
+	2 & 0 & 55.93\% \\
+	\hline
+	3 & 5 & 57.55\% \\
+	\hline
+	4 & 2 & 60.14\% \\
+	\hline
+	5 & 5 & 51.20\% \\
+	\hline
+	6 & 6 & 82.63\% \\
+	\hline
+	7 & 7 & 42.61\% \\
+	\hline
+	8 & 6 & 50.51\% \\
+	\hline
+	9 & 7 & 82.04\% \\
+	\hline
+\end{tabular}
+
+当这一步被移除后，预测结果出现了很大变化：
+
+\begin{itemize}
+	\item 准确率大大下降：例如真实数字 0 被预测为 6，真实数字 1 被预测为 4 等。
+	
+	\item 置信度普遍较低：大部分预测概率在 50\% 至 70\% 之间，表明模型处于 "不确定" 状态。
+	
+	\item 不稳定的预测：多次运行结果不同。
+\end{itemize}
+
+原因：
+
+MNIST 数据集具有特定的数据分布特征：背景为黑色（像素值接近 0）、数字笔画为白色。
+
+未反色（删去的代码）的图片：白底黑字，背景为白色、数字笔画为黑色（像素值接近 0）。
+
+这种数据分布与模型训练时的分布完全相反，导致模型无法正确识别数字特征，从而预测准确率显著下降。
+
+\colorbox{bg2}{59} 根据 5.5.2 小节实验结果，程序中 load\_data () 函数中若去掉如下代码，会有什么结果。
+
+\begin{lstlisting}[style = 1]
+transforms.Normalize((0.1307,), (0.3081,))
+\end{lstlisting}
+
+\begin{lstlisting}[style = 2]
+Epoch 1/10
+Train Accuracy:90.64%
+Test Accuracy: 97.94%
+
+Epoch 2/10
+Train Accuracy:96.79%
+Test Accuracy: 98.37%
+
+Epoch 3/10
+Train Accuracy:97.52%
+Test Accuracy: 98.65%
+
+Epoch 4/10
+Train Accuracy:98.01%
+Test Accuracy: 98.88%
+
+Epoch 5/10
+Train Accuracy:98.24%
+Test Accuracy: 99.04%
+
+Epoch 6/10
+Train Accuracy:98.44%
+Test Accuracy: 99.04%
+
+Epoch 7/10
+Train Accuracy:98.63%
+Test Accuracy: 99.08%
+
+Epoch 8/10
+Train Accuracy:98.72%
+Test Accuracy: 99.05%
+
+Epoch 9/10
+Train Accuracy:98.88%
+Test Accuracy: 99.21%
+
+Epoch 10/10
+Train Accuracy:98.98%
+Test Accuracy: 99.14%	
+\end{lstlisting}
+
+\colorbox{bg2}{60} 在 5.5.2 小节实验中，测试发现，使用 MNIST 数据集训练的模型用来对笔者手写数字识别时准确率下降明显。亲爱的同学们，你们的呢？效果不好可能的原因是什么？ 
+
+\begin{itemize}
+	\item 数据集分布差异：MNIST 是标准化的手写数字数据集，字体工整、字符大小均匀，字符居中对齐，纯黑色数字在白色背景上；而手写数字字体风格多变，可能连笔、倾斜角度大，照相时可能分辨率低、光照不均，字符位置出现偏移。
+	
+	\item 模型泛化能力不足：模型结构较为简单，可能无法捕捉到手写数字的复杂特征（如不同书写风格下的统一特征），导致泛化能力弱。
+	
+	\item 模型预训练较简单：MNIST 训练中未使用适量的噪声等，模型无法学习到数字的不变性特征，从而对 “非标准书写” 敏感。
+	
+	\item 测试样本量不足：测试样本较少，可能无法全面反映模型的真实性能，容易出现偶然错误。
+\end{itemize}
+
+\colorbox{bg2}{61} 根据 5.5.2 小节实验结果，简析 batch\_size 对模型性能的影响。
+
+\begin{center}		
+	\includegraphics[width=1.0\linewidth]{61}
+\end{center}
+
+从左往右、从上往下 batch\_size 分别等于 16、32、64、256、512、1024。
+
+\begin{enumerate}
+	\item 训练过程稳定性：小 batch\_size 震荡大，大 batch\_size 更平滑
+	\begin{enumerate}
+		\item 损失曲线（Loss）：当 batch\_size=16 或 32 时（实验前两排左图），损失曲线“毛刺”密集、波动剧烈，因小批次梯度受单样本噪声干扰大，学习过程不稳定；随 batch\_size 增大（如 256、512、1024 对应后几排图），曲线逐渐平滑，大批次梯度更贴近整体数据分布，训练更稳定。  
+		\item 准确率曲线（Accuracy）：小 batch\_size 时准确率波动显著，大 batch\_size 下上升更平稳，与损失曲线规律一致。  
+	\end{enumerate}
+	
+	\item 收敛效率：小 batch\_size 前期收敛快，大 batch\_size 后期更优  
+	训练初期（前几轮），batch\_size=16 或 32 因更新频繁，损失下降、准确率上升更快；但训练后期（多轮后），大 batch\_size（如 512、1024）反超，大批次样本信息更全，梯度更精准。  
+	
+	\item 性能表现：batch\_size 越大（如 1024 对应最后一排右图），损失曲线最低、准确率曲线最高且平滑，模型最终性能更优。  
+	
+	\item 训练成本：大 batch\_size 显存需求高、单轮训练时间长（依赖硬件）；小batch\_size 虽震荡，但显存压力小、适配场景广。  
+	
+\end{enumerate}
+
+
+\colorbox{bg2}{62} 根据 5.5.2 小节实验结果，简析学习率对模型性能的影响。
+
+\begin{enumerate}
+	\item 收敛速度：步长决定训练效率\\
+	学习率本质是参数更新的“步长”。
+	
+	\begin{enumerate}
+		\item 大学习率（如 lr = 0.1）：
+		
+		步长较大，参数更新剧烈。实验中（上排左图），前期（前2个epoch）训练、测试准确率飙升（曲线陡峭），损失快速下降，收敛初始速度快。但步长过大会导致参数“跳过”最优解，稳定性差。
+		
+		\item 适中学习率（如 lr = 0.01, 0.005）：
+		
+		步长平衡，收敛速度稳定且可持续。以上排右图（\(\text{lr}=0.01\)）和中排左图（\(\text{lr}=0.005\)）为例，准确率逐步上升（曲线斜率适中），损失持续下降，既避免震荡，又不会因步长过窄拖慢进度，训练效率与稳定性兼顾。
+				
+		\item 小学习率（如 lr = 0.0001, 0.001）：
+		
+		步长窄，参数更新迟缓。中排右图（\(\text{lr}=0.0001\)）中，训练、测试准确率上升平缓（接近直线）；下排损失曲线也显示下降迟滞，需更多epoch才能接近收敛，训练效率不高。
+	\end{enumerate} 
+	
+	\item 泛化能力：训练-测试性能的平衡\\
+	学习率决定模型对训练集的拟合程度，进而影响对测试集的泛化能力： 
+	
+	\begin{enumerate}
+		\item 大学习率
+		
+		虽前期收敛快，但易出现训练欠拟合、测试临时优的矛盾（如上排左图，最终训练准确率低于测试准确率）。长期训练中，步长震荡可能导致过拟合，泛化能力差。
+		
+		\item 适中学习率
+		
+	训练与测试准确率差距小且均较高（如上排右图、中排左图，蓝、红曲线几乎重合，最终接近98\%），说明模型对训练集和测试集的拟合更平衡，泛化能力最优。
+		
+		\item 小学习率
+		
+		因收敛过慢，有限epoch内训练、测试准确率均较低（中排右图、下排曲线），模型未充分学习，泛化能力不足。
+		
+	\end{enumerate}
+\end{enumerate}
+ 
+	\begin{itemize}  
+		\item \textbf{学习率过大}：收敛快但不稳定，泛化风险高。  
+		\item \textbf{学习率过小}：收敛慢、效率低，最高性能低；
+		\item \textbf{学习率适中}：兼顾收敛速度与泛化能力，使模型在训练和测试集上均表现优异。  
+	\end{itemize}
+
+\begin{center}		
+	\includegraphics[width=1.0\linewidth]{62}
+\end{center}
+
+从左往右、从上往下 lr 分别等于 0.1, 0.01, 0.005, 0.0001, 0.001。
+
+\colorbox{bg2}{63} 根据 5.5.2 小节实验结果，阐述个人对 dropout 的理解。
+  
+\begin{enumerate}  
+	\item \textbf{过低（如 \( p=0 \)）}：正则化缺失，易过拟合，但训练效率最优。  
+	\item \textbf{过高（如 \( p=0.8 \)）}：正则化过度，模型容量崩溃，性能全面下降。  
+	\item \textbf{适中（如 \( p=0.3,0.5 \)）}：有效增强泛化能力，同时维持核心学习能力，使训练和测试集性能协同最优。  
+\end{enumerate}  
+
+不同 dropout 值（如 0.3、0.5 等）下，训练与测试精度、损失变化有别。无 dropout 时，若训练精度远高于测试精度，易过拟合；加 dropout 后，一定程度缩小训练，降低测试精度，增强泛化性。
+
+\begin{center}		
+	\includegraphics[width=1.0\linewidth]{63}
+\end{center}
+
+从左往右、从上往下 dropout 分别等于 0, 0.3, 0.8, 0.5。
+
+\colorbox{bg2}{64*} 阅读参考书中关于微调的描述，定性分析微调 5.5.2 节训练所得神经网络模型时学习率应该如何调整，并与 5.5 节实际实验结果验证。
+
+13.2. 微调 — 动手学深度学习 2.0.0 documentation 
+
+\url{https://zh.d2l.ai/chapter_computer-vision/fine-tuning.html}
+
+微调时学习率调整遵循 “分层策略” ：
+\begin{itemize}
+	\item 预训练层：用小学习率（如0.01 ），避免破坏已学通用特征；
+	
+	\item 新输出层（适配目标任务）：用大学习率（如预训练层的 10 倍 ），加速收敛。
+\end{itemize}
+
+小学习率保护预训练知识，输出层适配大学习率和随机初始化，平衡 “知识复用” 与 “任务适配” 。
+\clearpage
+\typeout{END_CHAPTER "notation" \theabspage}

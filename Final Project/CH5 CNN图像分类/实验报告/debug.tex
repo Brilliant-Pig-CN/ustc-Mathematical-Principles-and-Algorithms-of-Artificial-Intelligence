@@ -1,0 +1,432 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[width=16cm, height=23cm]{geometry}
+
+\usepackage{fancyhdr} % 如果需要自定义页眉页脚
+
+% 设置页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{实验中的调试}
+\fancyhead[R]{陈明珠 PB24261886}
+\fancyfoot[C]{\thepage}
+
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{ctex}
+
+\definecolor{bg1}{HTML}{E0EDFD} % midnights（浅）
+\lstdefinestyle{1}{
+	language=Python,
+	basicstyle=\ttfamily\small\color[RGB]{220,220,220}, % 浅灰色文本
+	keywordstyle=\color[RGB]{107, 182, 209},       % 蓝色关键字
+	stringstyle=\color[RGB]{254, 206, 183},       % 橙色字符串
+	commentstyle=\color[RGB]{87,166,74},        % 绿色注释
+	numberstyle=\tiny\color[RGB]{100,100,100},  % 行号颜色
+	backgroundcolor=\color{black},      % 背景
+	numbers=left,
+	numbersep=5pt,
+	stepnumber=1,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	breaklines=true,
+	breakatwhitespace=true,
+	frame = none,
+	%frame=single,
+	%rulecolor=\color[RGB]{60,60,60},            % 边框颜色
+	captionpos=b,
+	escapeinside={\%*}{*)},
+	morekeywords={self,cls, as, False, True},
+	% function
+	emph={open, save, resize, imread, cvtColor, transpose, functional, pil_to_tensor, tensor, 
+		max, min, mean, crop, convert, rotate, subplot, imshow, figure, 
+		resize, calcHist, Canny, imresize, imrotate,
+		to_pil_image, show,
+		hist, ravel, astronaut, axis, fromarray, array, __init__, forward, relu,
+		_validate_filenames, __len__, __getitem__, deal_data}, 
+	emphstyle=\color[RGB]{254,237,184},                   
+	% 模块名
+	morekeywords=[2]{PIL, Image, torchvision, transforms, cv2, torch, 
+		matplotlib, pyplot, skimage, measure, transform, data, io, numpy, plt,
+		cv, np, os, nn}, 
+	keywordstyle=[2]\color[RGB]{251, 179, 209},
+	%
+	morekeywords=[3]{Compose, Resize, CenterCrop, Grayscale, Lambda, CNN, Module,
+		ToPILImage, ColorJitter, ToTensor, Normalize, CustomImageDataset, DataLoader}, % lover名字高亮，这是关键字
+	keywordstyle=[3]\color[RGB]{206,68,121},              % lover 名字高亮
+	%emph={__init__,__str__,__repr__},
+	%emphstyle=\color[RGB]{197,134,192},         % 紫色特殊方法
+}
+\lstdefinestyle{2}{
+	language=Bash,
+	basicstyle=\ttfamily, 
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	breaklines=true,
+	breakatwhitespace=true,
+	frame= none,
+	backgroundcolor=\color{bg1},
+	% rulecolor=\color{red},  % 设置边框颜色（这里使用红色示例）
+}
+\title{实验中的调试}
+\author{陈明珠 PB24261886}
+
+\makeatletter % 开始处理含 @ 的内部命令
+\begin{document}
+	
+	\begin{enumerate}
+		\item 运行代码时遇见了一些问题，出现报错：
+		
+		\begin{lstlisting}[style = 1]
+			AttributeError: type object 'torch._C._distributed_c10d.ProcessGroup' has no attribute 'Options'        
+		\end{lstlisting}
+		
+		这是因为 pytorch, torch, torchvision, torchaudio 版本不适配。
+		
+		\begin{center}
+			\begin{tabular}{|c|c|c|}
+				\hline
+				库名 & 原 & 修改后 \\
+				\hline
+				pytorch & 2.5.1 & 2.5.1 \\
+				\hline
+				torch & 2.7.0 & 2.5.0 \\
+				\hline
+				torchaudio & 2.5.1 & 2.5.1 \\
+				\hline
+				torchvision & 0.11.1 & 0.20.1 \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\item 又出现了报错
+		
+		\begin{lstlisting}[style = 1]
+			OMP: Error #15: Initializing libiomp5md.dll, but found libiomp5md.dll already initialized.
+		\end{lstlisting}
+		
+		上网查阅后，在代码的最前面增加了两行，解决了问题：
+		
+		\begin{lstlisting}[style = 1]
+			import os
+			os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+		\end{lstlisting}
+		
+\item 	运行代码时又出现了一些问题：
+
+\begin{lstlisting}[style = 1]
+	OpenCV bindings requires "numpy" package.
+	ModuleNotFoundError: No module named 'numpy.core.multiarray'
+\end{lstlisting}
+
+经过查询、分析，觉得是 numpy 的版本与 opencv-python 的不适配。
+
+改 numpy==2.0.0 为 numpy==2.0.2，解决问题。
+		
+\item 在保存图片时，不知道 $\times$ 怎么打出来，想用 * 来代替，结果报错：
+
+\begin{lstlisting}[style = 2]
+	OSError: [Errno 22] Invalid argument: 'img04_4*4.jpg'	
+\end{lstlisting}
+
+查询后得知，操作系统不允许在文件名中使用 * 字符。
+于是将 * 改成 x，问题解决。
+
+\item 在计算最大值、最小值、平均值时，出现以下报错：
+
+\begin{lstlisting}[style = 2]
+	print(torch.max(pil_tensor), torch.min(pil_tensor), torch.mean(pil_tensor))
+	RuntimeError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Byte
+\end{lstlisting}
+
+查询之后，得知需要将 pil\_tensor, cv\_tensor 化为浮点数。
+
+\begin{lstlisting}[style = 1]
+	pil_tensor = transforms.functional.pil_to_tensor(im_pil).float()
+	cv_tensor = torch.tensor(im_cv).float()
+\end{lstlisting}
+
+这样就解决问题了。
+
+\item 代码中并没有计算训练集的准确率，因此修改代码；
+
+\begin{lstlisting}[style = 1]
+	def train_epoch(model, device, train_loader, optimizer, criterion, epoch):
+	model.train() 
+	running_loss = 0.0
+	for batch_idx, (data, target) in enumerate(train_loader):
+	data, target = data.to(device), target.to(device)
+	
+	optimizer.zero_grad()
+	output = model(data)
+	loss = criterion(output, target)
+	loss.backward()
+	optimizer.step()   
+	##  
+	pred = output.argmax(dim=1, keepdim=True)    
+	correct += pred.eq(target.view_as(pred)).sum().item() 
+	
+	running_loss += loss.item()
+	global_step = epoch * len(train_loader) + batch_idx
+	
+	avg_loss = running_loss / len(train_loader)
+	accuracy = 100. * correct / len(train_loader.dataset)
+	
+	return avg_loss, accuracy
+	
+\end{lstlisting}
+
+\item 在 GPU 集群里运行 CNNv1.py 时，出现报错：
+
+\begin{lstlisting}[style = 2]
+	PermissionError: [Errno 13] Permission denied: './data'
+\end{lstlisting}
+
+这是因为下载 MNIST 数据集时没有修改目录的权限，于是把下载好的数据集上传，直接使用。
+
+修改代码：
+
+\begin{lstlisting}[style = 1]
+	train_dataset = torchvision.datasets.MNIST(
+	root='./data', train=True, download=False, transform=transform)
+	test_dataset = torchvision.datasets.MNIST(
+	root='./data', train=False, download=False, transform=transform)
+\end{lstlisting}
+
+（把 download 改为 False）
+
+但是，修改后程序找不到我下好的数据集，于是换种方法，修改权限：
+
+在 MobaXterm 中，可以修改权限，但是还是不行。。。
+
+询问助教后，得知不要用相对路径。
+
+\item 
+\begin{lstlisting}[style = 1]
+	def main():
+	# Get the absolute path of the current script directory (critical for PBS system execution!)
+	script_dir = os.path.dirname(os.path.abspath(__file__))
+	
+	# Main program entry point
+	# Select device: use GPU if available, otherwise use CPU
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	
+	# Path to the pre-trained model file
+	model_path = os.path.join(script_dir, "model/mnist_cnn.pth")
+	
+	# Instantiate the CNN model and move it to the selected device
+	model = CNN().to(device)
+	
+	# Load pre-trained weights
+	model.load_state_dict(torch.load(model_path))
+	
+	# Path to the test image directory
+	# image_path = "./data/numbersbyMNIST/label"
+	image_path = os.path.join(script_dir, "data/numbersbyHAND")
+	
+	# Freeze model parameters (if feature extraction is enabled)
+	feature_extract = True
+	set_parameter_requires_grad(model, feature_extract)
+	
+	# Modify the final fully connected layer for transfer learning
+	num_ftrs = model.fc2.in_features
+	model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+	
+	# Create data loader for test dataset
+	test_loader = deal_data(image_path)
+	
+	# Evaluate the model
+	accuracy = test(model, device, test_loader)
+	
+	# Print the final accuracy
+	print(f'Model Accuracy: {accuracy:.1f}%')
+\end{lstlisting}
+
+但是出现了报错：(350)
+
+\begin{lstlisting}[style = 2]
+	RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument mat1 in method wrapper_CUDA_addmm)	
+\end{lstlisting}
+
+原来是因为添加了 fc2 层后，未将模型移到 GPU 上，仍在 GPU 上。
+
+再修改一下：
+
+\begin{lstlisting}[style = 1]
+	# Modify the model structure (add a new fc2 layer)
+	num_ftrs = model.fc2.in_features
+	model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+	# Critical modification: Move the entire model to the target device after modifying the model
+	model = model.to(device)
+\end{lstlisting}
+
+然后发现准确率很离谱：(351)
+
+\begin{lstlisting}[style = 2]
+	True label: 1, Predicted result: 6
+	True label: 5, Predicted result: 6
+	True label: 9, Predicted result: 6
+	True label: 8, Predicted result: 6
+	True label: 0, Predicted result: 6
+	True label: 4, Predicted result: 6
+	True label: 2, Predicted result: 6
+	True label: 6, Predicted result: 6
+	True label: 3, Predicted result: 6
+	True label: 7, Predicted result: 6
+	Model Accuracy: 10.0%
+\end{lstlisting}
+
+推测是模型没有接受训练，然后修改了一下代码:
+
+\begin{lstlisting}[style = 1]
+	def main():
+	script_dir = os.path.dirname(os.path.abspath(__file__))
+	
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	
+	model_path = os.path.join(script_dir, "model/mnist_cnn.pth")
+	
+	model = CNN().to(device)
+	
+	feature_extract = True
+	set_parameter_requires_grad(model, feature_extract)
+	
+	num_ftrs = model.fc2.in_features
+	model.fc2 = nn.Linear(in_features=128, out_features=10, bias=True)
+	
+	model = CNN().to(device)
+	
+	model.load_state_dict(torch.load(model_path))
+	
+	# image_path = "./data/numbersbyMNIST/label"
+	image_path =  os.path.join(script_dir, "data/numbersbyHAND")
+	
+	test_loader = deal_data(image_path)
+	
+	accuracy = test(model, device, test_loader)
+	
+	print(f'Model Accuracy: {accuracy:.1f}%')
+\end{lstlisting}
+
+我懂了，应该是在 CNNv1.py 里面修改，然后把 model 保存下来，最后再运行 CNNv2b.py 直接运用其中的 mnist\_cnn.pth。
+
+好像也不对，训练出来的模型准确率为 10.0\% 左右。
+
+那么，应该是修改 CNNv2b.py 中运用的模型，直接用模型 'mnist\_finetune\_cnn.pth' 。
+
+\begin{lstlisting}[style = 1]
+	model_path = os.path.join(script_dir, "model/mnist_finetune_cnn.pth")
+\end{lstlisting}
+
+但是，模型 'mnist\_finetune\_cnn.pth' 的准确率很低：
+
+\begin{lstlisting}[style = 2]
+	Epoch 10/10
+	run_time (epoch): 0.06516885757446289 s
+	Train Loss: 1.9404
+	Test Loss: 1.7563, Accuracy: 43.01%
+\end{lstlisting}
+
+先运行程序 CNNv1\_finetune\_TensorBoard.py，得到微调后的模型 'mnist\_finetune\_ cnn.pth'。
+
+修改 CNNv2b.py 中运用的模型，直接用模型 'mnist\_finetune\_cnn.pth' 。
+
+\begin{lstlisting}[style = 1]
+	model_path = os.path.join(script_dir, "model/mnist_finetune_cnn.pth")
+\end{lstlisting}
+
+\item 我用自己做的图片，分类的准确率极低：
+
+\begin{lstlisting}[style = 2]
+	True label: 8, Predicted result: 5
+	True label: 4, Predicted result: 5
+	True label: 0, Predicted result: 6
+	True label: 5, Predicted result: 6
+	True label: 1, Predicted result: 0
+	True label: 9, Predicted result: 5
+	True label: 7, Predicted result: 5
+	True label: 3, Predicted result: 5
+	True label: 6, Predicted result: 5
+	True label: 2, Predicted result: 0
+	Model Accuracy: 0.0%	
+\end{lstlisting}
+
+对比了自己数据的分辨率与助教提供的，发现自己的数据分辨率过高了（在 1000 $\times$ 1000）以上，所以很可能是图片在处理的过程中，只能得到一块小小的，几乎没有数据的图片。
+
+于是重新做数据集，上次是对每个数字逐个拍照，这次先拍个大合影，再逐个裁剪出来。
+
+\item 35题中：
+
+刚开始我试了好多次，发现这两个模型的参数完全不同，也重新训练了这两个模型，直到我让连续打印了同一个模型，发现输出的参数也完全不同（），发现是我修改错了：
+
+\begin{lstlisting}[style = 1]
+	model = CNN().to(device)
+	get_model_inf(model)	
+\end{lstlisting}
+
+都没把模型搬过来就打印参数了（）
+
+修改代码，把 fc2 改成 fc1。
+
+\begin{lstlisting}[style = 1]
+	num_ftrs = model.fc1.in_features
+	model.fc1 = nn.Linear(in_features=128, out_features=10, bias=True)
+\end{lstlisting}
+
+发现报错了：
+
+\begin{lstlisting}[style = 2]
+	RuntimeError: mat1 and mat2 shapes cannot be multiplied (1x3136 and 128x10)
+\end{lstlisting}
+
+是因为 fc1 与 fc2 的尺寸不一样，而我没有修改这一点。
+
+修改代码：
+
+\begin{lstlisting}[style = 1]
+	num_ftrs = model.fc1.in_features
+	model.fc1 = nn.Linear(in_features=64 * 7 * 7, out_features=128, bias=True)
+\end{lstlisting}
+
+\item 出现报错：
+
+\begin{lstlisting}[style = 2]
+	RuntimeError: Given groups=1, weight of size [32, 1, 3, 3], expected input[64, 3, 32, 32] to have 1 channels, but got 3 channels instead		
+\end{lstlisting}
+
+表明卷积层期望输入通道数为 1，但实际输入通道数为 3 。这是因为代码中的 CNN 模型是按照处理单通道（灰度图）图像设计的，而 CIFAR - 10 数据集是三通道的彩色图像。
+
+将 CNN 模型中第一个卷积层 self.conv1 的输入通道数从 1 修改为 3 ，以适配 CIFAR - 10 数据集的三通道图像。
+
+由于第一个卷积层输入通道数改变后，经过卷积和池化操作，特征图的尺寸也会发生变化。原代码中假设经过两次池化后特征图尺寸是 7x7 ，但对于 CIFAR - 10 图像（初始尺寸 32x32 ），经过两次 2x2 池化后，尺寸变为 8x8 ，所以需要将 self.fc1 的输入维度从 64x7x7 调整为 64x8x8 。
+
+\item 出现报错：
+\begin{lstlisting}[style = 2]
+	RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument weight in method wrapper_CUDA___slow_conv2d_forward)
+\end{lstlisting}
+
+是因为 test\_transform 处理后的 input\_img 是一个 Tensor，但默认位于 CPU。需要显式将其移动到与模型相同的设备GPU。
+
+添加一句话：
+
+\begin{lstlisting}[style = 1]
+	input_img = input_img.unsqueeze(0).to(device)
+\end{lstlisting}
+
+又报错了：
+
+\begin{lstlisting}[style = 2]
+TypeError: can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.	
+\end{lstlisting}
+
+这个错误是因为尝试将 GPU 上的张量（Tensor）直接转换为 NumPy 数组，而 NumPy 只能操作 CPU 上的数据。解决方法是先将张量从 GPU 转移到 CPU，再进行转换。
+
+\end{enumerate}
+	
+	\end{document}

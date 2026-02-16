@@ -1,0 +1,70 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{CJKutf8}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[left=1.5cm, right=3.5cm,bottom=3cm]{geometry} % 设置左边距为1.5cm，右边距为3.5cm
+\usepackage{setspace} % 引入setspace宏包
+\usepackage{extarrows}
+% 设置行距为2倍
+\doublespacing
+\usepackage[ruled, lined, commentsnumbered, longend]{algorithm2e} 
+
+\begin{document}
+\begin{CJK*}{UTF8}{gbsn}
+\begin{enumerate}
+	\item 找出5个不同的应用场景，分析其输入、输出、反馈分别是什么？\\
+\begin{center}
+	\begin{tabular}{c|c|c|c}
+	\hline 应用场景 & 输入 & 输出 & 反馈 \\
+	\hline AI翻译 & 待翻译的语句 & 翻译好的语句 & 是否准确 \\
+	\hline 指纹识别 & 指纹 & ID & 是否正确 \\
+	\hline 智能无人售货柜 & 购买的监控视频 & 取出的商品 & 是否正确 \\
+	\hline AI解答数学计算题 & 数学题目 & 解答 & 是否正确\\
+	\hline AI生成图片 & 对想要的图片的描述 & 图片 & 是否准确\\
+	\hline
+	\end{tabular}
+\end{center}
+	\item 用符号方法表示方案5\\
+	棋盘格子：$Cell (i, j), 1 \leq i, j \leq 3$\\
+	棋盘状态：$T(n) :Cell(i. j) \to \{1, 0, -1 \}$\\
+	◯：$Cell(i , j) = 1$\\
+	×：$Cell(i, j) = -1$\\
+	空白：$Cell(i , j) = 0$\\
+	初态：$\forall i, j, T(0)(Cell(i, j)) = 0$\\
+	落子：$\forall n, \exists i, j,such \;\; that $\\
+	$\qquad T(n - 1)(Cell(i, j)) = 0 \quad and \quad T(n)(Cell(i, j)) = 1 or -1 $\\
+	◯方先下：$\exists i, j ,T(1)(Cell(i,j)) = 1 $\\
+	胜负判定；$\forall n, if \exists i, such \; \; that $\\
+	$\exists j, T(n)(Cell(i,j)) = 1 , then \; \; winner (T(n)) = ◯ and \;\; HALT(T(n)) $\\
+	（其他几条胜负判定规则类似）\\
+	
+	◯方，第n+1步时的策略：\\
+		\begin{algorithm}[H]
+			\caption{能冲三就冲三}
+			$\exists i,\ T(n)(Cell(i, 1)) \ = \ T(n)(Cell(i,2)) =1 \;\; and \;\; T(n)(Cell(i,3))=0,$\\
+			$set \;\; T(n+1)(Cell(i,3)) = 1$\\
+			（其他情形类似）\\
+		\end{algorithm}
+		\begin{algorithm}[H]
+			\caption{防住对方下一步可能的冲三}
+			$\exists i, T(n)(Cell(i,1)) = T(n)(Cell(i,2)) = -1 \;\; and \;\; T(n)(Cell(i,3)) = 0$\\
+			$set \; T(n)(Cell(i,3)) = 1$\\
+			（其他情形类似）
+		\end{algorithm}
+		\begin{algorithm}[H]
+			\caption{尽量选取占更多可赢连线与堵住会输连线的格子}
+			$\forall \; Cell(i, j) = 0$\\
+			$if \;\; Cell(i, 1) = 0 \; \; \& \& \;\; Cell(i, 2) = 1 \;\;\& \& \;\; Cell(i, 3) = 0,\;\; cnt(i,1)++;$\\
+			（其他情形类似）\\
+			$if \;\; Cell(i,1) = 0\;\; \&\& \;\; Cell(i,2)= -1 \;\;\&\&\;\; Cell(i,3)=0,\;\; cnt(i,1)++;$\\
+			（其他情形类似）\\
+			$cnt(i_0,j_0) = max\{cnt(1,1),\cdots ,cnt(3,3)\} \qquad set \;\; Cell(i_0,j_0) = 1$\\			
+		\end{algorithm}
+	\item 估算围棋的搜索空间\\
+	围棋棋盘有$19*19=361$个格子，每个格子有黑子、白子和无子3种状态，总搜索空间为$3^{361}$，约为$1.74*10^{172}$。
+\end{enumerate}
+\end{CJK*}
+\end{document}

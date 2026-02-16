@@ -1,0 +1,6 @@
+matplotlib==3.8.4
+networkx==3.2.1
+torch==2.6.0
+torch_geometric==2.6.1
+ipykernel
+tensorboard

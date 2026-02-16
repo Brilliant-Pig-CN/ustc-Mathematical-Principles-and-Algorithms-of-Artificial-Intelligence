@@ -1,0 +1,202 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{CJKutf8}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[left=1.5cm, right=3.5cm,bottom=3cm]{geometry} % 设置左边距为1.5cm，右边距为3.5cm
+\usepackage{setspace} % 引入setspace宏包
+\usepackage{extarrows}
+\usepackage{graphicx}
+\usepackage{multicol} % 用于分栏
+\usepackage{wrapfig} % 用于图片绕排
+\usepackage{svg} % 引入 svg 宏包
+\usepackage{pdfpages}
+% 设置行距为2倍
+\doublespacing
+\usepackage[ruled, lined, commentsnumbered, longend]{algorithm2e} 
+\usepackage{tikz}
+
+
+\usepackage{titlesec}
+\usepackage{etoolbox}
+
+%设置 section、subsection、subsubsection 的字体大小为 \normalsize
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\large\bfseries}{\thesubsubsection}{1em}{}
+
+%全局设置段落字体大小为 \normalsize
+\AtBeginEnvironment{document}{\large}
+
+
+\begin{document}
+	
+	\begin{CJK*}{UTF8}{gbsn}
+		\section*{PB24261886$\_$陈明珠$\_$第5次作业}
+		\section{试推导出如下的初始化方式}
+		\begin{center}
+			\includegraphics[width=0.7\linewidth]{5_1}
+		\end{center}
+		\subsection{假设}
+		\begin{align}
+			z^{(l)} = w ^{(l)}a^{(l - 1)} + b^{(l)} \qquad a^{(l - 1)} = f(z^{(l - 1)})\\
+			w^{(l)}\text{ 每个元素是独立同分布的，}a^{(l - 1)}\text{ 每个元素也是独立同分布。}\\
+			w^{(l)}\text{ 与 }a^{(l - 1)}\text{ 互相独立。}\\
+			E[w^{(l)}] = 0\\
+			b^{(l - 1)} = 0
+		\end{align}
+\subsection{推导目标}
+\[
+\text{Var}\left[z^{(l)}\right] = \text{Var}\left[z^{(l - 1)}\right]
+\]
+\subsection{推导过程}
+$\text{Var}\left[z^{(l)}\right] = M_{l - 1} \text{Var}\left[w^{(l)} a^{(l - 1)}\right]$\\
+
+由(4)得\qquad$E\left[w^{(l)}a^{(l - 1)}\right] = E\left[w^{(l)}\right]E\left[a^{(l - 1)}\right] = 0$\\
+
+$\text{Var} \left[w^{(l)} a^{(l - 1)}\right] = E\left[\left(w^{(l)} a^{(l - 1)}\right)^2 \right] - E^2 \left[w^{(l)} a^{(l - 1)}\right] = E\left[\left(w^{(l)} a^{(l - 1)}\right) ^2\right] = E\left[\left(w^{(l)}\right)^2\right] E\left[\left(a^{(l - 1)}\right)^2\right] \\
+= \left(E\left[\left(w^{(l)}\right) ^2\right] - E^2 \left[w^{(l)}\right]\right) E\left[\left(a^{(l - 1)}\right) ^2 \right] = \text{Var}\left[w^{(l)}\right] E\left[\left(a^{(l - 1)}\right)^2 \right]$\\
+
+由(4)(5)得 \qquad $E[z^{(l - 1)}] = E[w^{(l - 1)} a^{(l - 2)}] = 0$\\
+
+$E\left[\left(a^{(l - 1)}\right)^2\right] = E\left[f^2 \left(z^{(l - 1)}\right)\right] = E\left[f^2 \left(z^{(l - 1)}\right)\right] - E^2 \left[f \left(z^{(l - 1)}\right)\right] = \text{Var} \left[f\left(z^{(l - 1)}\right)\right]$\\
+
+$a^{(l - 1)} = f \left(z^{(l - 1)}\right) = tanh\left(z^{(l - 1)}\right)$ \qquad $\tanh$函数在0附近近似为线性，$\tanh x \approx x$\\
+
+$E\left[\left(a^{(l - 1)}\right)^2\right] = \text{Var} \left[f\left(z^{(l - 1)}\right)\right] = \text{Var} \left[z ^{(l - 1)}\right]$\\
+		  
+故， $\text{Var} \left[z^{(l)}\right]	= M_{l - 1} \text{Var}\left[w^{(l)}\right] \text{Var}\left[z^{(l - 1)}\right] $\\
+
+由$\text{Var}\left[z^{(l)}\right] = \text{Var}\left[z^{(l - 1)}\right]$得，$\text{Var} \left[w^{(l)}\right] =  \dfrac{1}{M_{l - 1}}$，研究反向传播时可得类似结论$\text{Var} \left[w^{(l)}\right] = \dfrac{1}{M_{l}}$\\
+
+取平均值可得$\text{Var} \left[w^{(l)}\right] = \dfrac{2}{M_{l - 1} + M_{l}}$\\
+
+\subsection{均匀分布$[-r, r]$}
+均匀分布的方差：\\
+已知 \(X \sim U(a,b)\)（这里 \(a = -r\)，\(b = r\) ）的方差公式为
+\[
+\mathrm{Var}(X) = \frac{(b - a)^2}{12}
+\]
+
+代入可得，$\text{Var}\left[w^{(l)}\right] = \dfrac{(r - (-r))^2}{12} = \dfrac{r^2}{3} = \dfrac{2}{M_{l - 1} + M_{l}}$\\
+
+故，$r = \sqrt{\dfrac{6}{M_{l - 1} + M_{l}}}$
+
+\subsection{高斯分布$\mathcal{N}(0,\sigma^{2})$}
+\[
+\sigma^{2}=\frac{2}{M_{l - 1}+M_{l}}
+\]
+\newpage
+\section{试着推导49页PRelu的初始化方式}
+
+\subsection{推导目标}
+\[
+\text{Var}\left[z^{(l)}\right] = \text{Var}\left[z^{(l - 1)}\right]
+\]
+\subsection{推导过程}
+$\text{Var}\left[z^{(l)}\right] = M_{l - 1} \text{Var}\left[w^{(l)} a^{(l - 1)}\right]$\\
+
+由(4)得\qquad$E\left[w^{(l)}a^{(l - 1)}\right] = E\left[w^{(l)}\right]E\left[a^{(l - 1)}\right] = 0$\\
+
+$\text{Var} \left[w^{(l)} a^{(l - 1)}\right] = E\left[\left(w^{(l)} a^{(l - 1)}\right)^2 \right] - E^2 \left[w^{(l)} a^{(l - 1)}\right] = E\left[\left(w^{(l)} a^{(l - 1)}\right) ^2\right] = E\left[\left(w^{(l)}\right)^2\right] E\left[\left(a^{(l - 1)}\right)^2\right] \\
+= \left(E\left[\left(w^{(l)}\right) ^2\right] - E^2 \left[w^{(l)}\right]\right) E\left[\left(a^{(l - 1)}\right) ^2 \right] = \text{Var}\left[w^{(l)}\right] E\left[\left(a^{(l - 1)}\right)^2 \right]$\\
+
+$E\left[\left(a^{(l - 1)}\right)^2\right] = E\left[f^2 \left(z^{(l - 1)}\right)\right] = \int_{-\infty}^{+\infty} (\mathrm{PReLU}(z^{(l - 1)}))^2 p(z^{(l - 1)}) d z^{(l - 1)} = \int_{-\infty}^{0} \left(a z^{(l - 1)}\right)^2 p(z^{(l - 1)})d z^{(l - 1)} + \int_{0}^{+\infty} \left(z^{(l - 1)}\right) ^2 p(z^{(l - 1)}) d z^{(l - 1)} = (1 +a^2) \int_{0}^{+\infty} \left(z^{(l-1)}\right) ^2 p(z^{(l - 1)})dz^{(l - 1)}= \dfrac{1+a^2}{2} E\left[\left(z^{(l - 1)}\right)^2\right]$\\
+
+由(4)(5)得 \qquad $E[z^{(l - 1)}] = E[w^{(l - 1)} a^{(l - 2)}] = 0$\\
+
+$E\left[\left(z^{(l - 1)}\right)^2\right] = E\left[\left(z^{(l - 1)}\right)^2\right] - E^2 [z^{(l - 1)}] = \text{Var} \left[z^{(l - 1)}\right]$\\
+
+$\therefore \text{Var}\left[z^{(l)}\right] = M_{l - 1} \text{Var}\left[w^{(l)} a^{(l - 1)}\right] =  M_{l - 1} \text{Var}\left[w^{(l)}\right] E\left[\left(a^{(l - 1)}\right)^2 \right] =\dfrac{1+a^2}{2}  M_{l - 1} \text{Var}\left[w^{(l)}\right]\text{Var} \left[z^{(l - 1)}\right] $\\
+
+由$\text{Var}\left[z^{(l)}\right] = \text{Var}\left[z^{(l - 1)}\right]$得，
+\[
+\mathrm{Var}[w^{(l)}] = \frac{2}{1 + a^2} \frac{1}{M_{l - 1}}
+\]
+\newpage
+\section{按照60页面的方式计算下ResNet的参数量和激活的存储开销}
+\includegraphics[width=1.2\textwidth]{5_3_2.pdf}
+% \begin{figure}[t]
+% 	\begin{multicols}{2}
+% 		\begin{minipage}[c]{\linewidth}
+% 			\includegraphics[width=0.7\linewidth]{5_3_1}\\
+% 			\includegraphics[width=0.7\linewidth]{5_3_2}\\
+% 			\includegraphics[width=0.7\linewidth]{5_3_3}\\
+% 		\end{minipage}
+% 		\begin{minipage}[c]{\linewidth}
+\subsection{参数计算}
+			\subsubsection{Input层（3$\times$ 224 $\times$ 224）}
+			$P_0 = 0$\\
+			$M_0 = 3\times 224 \times 224 = 150K$\\
+			\subsubsection{conv2d层}
+			$P = k \times k \times c_{in} \times c_{out}$
+			% conv2d-1[-1, 64 112, 112]\\
+			% $P = k \times k\times C_{in} \times C_{out} = 9,408$\\
+			% $M = C_{out} \times h \times w\times = 800K$\\
+			% conv2d-5, 8, 12, 15 [-1, 64, 56, 56]\\
+			% $P = 3 \times 3 \times 64 \times 64 = 36,864$\\
+			% $M = 64\times 56 \times 56 \times = 200K$\\
+			% con2d-19[-1, 128, 28, 28]\\
+			% $P = 3 \times 3 \times 64 \times 128 = 73,728$\\
+			% $M = 128\times 28 \times 28 \times = 100K$\\
+			% con2d-22, 24, 28, 31 [-1, 128, 28, 28]
+			% $P = 3 \times 3 \times 128 \times 128 = 147,456$\\
+			% $M = 128\times 28 \times 28 \times = 100K$\\
+			% conv2d-35[-1, 256, 14, 14]\\
+			% $P = 3 \times 3 \times 128 \times 256 = 294,912$\\
+			% $M = 256\times 14 \times 14 \times = 50K$\\
+			% conv2d-38, 40, 44, 47[-1, 256, 14, 14]\\
+			% $P = 3 \times 3 \times 256 \times 256 = 294,912$\\
+			% $M = 256\times 14 \times 14 \times = 50K$\\
+			\subsubsection{BatchNorm2d层[-1, c, h, w]}
+			$P = 2c$
+			\subsubsection{ReLU 层}
+			$P = 0$
+			\subsubsection{MaxPool2d层}
+			$P = 0$
+			\subsubsection{AdaptiveAvgPool2d}
+			$P = 0$
+			\subsubsection{Linear层}
+			$P = M_{(l - 1)} M_{(l)}$
+\subsection{内存计算}
+对$[-1, c, h, w]:M = chw$
+Total params: 138,357,544\\
+Trainable params: 138,357,544\\
+Non-trainable params: 0\\
+Input size (MB): 0.57\\
+Forward/backward pass size (MB): 218.78\\
+Params size (MB): 527.79\\
+Estimated Total Size (MB): 747.15\\
+
+% 		\end{minipage}
+% 	\end{multicols}
+% \end{figure}
+% \begin{figure}[ht]
+% 	\begin{minipage}[c]{0.3\textwidth}
+% 		\includegraphics[width=0.7\linewidth]{5_3_4}\\
+% 		\includegraphics[width=0.7\linewidth]{5_3_5}\\
+% 		\includegraphics[width=0.7\linewidth]{5_3_6}
+% 	\end{minipage}
+% 	\hfill
+% 	\begin{minipage}[c]{0.7\textwidth}
+% 		内容...
+% 	\end{minipage}
+% \end{figure}
+
+
+% \begin{figure}[ht]
+% 	\begin{minipage}[c]{0.3\textwidth}
+% 		\includegraphics[width=0.7\linewidth]{5_3_7}\\
+% 		\includegraphics[width=0.7\linewidth]{5_3_8}\\
+% 		\includegraphics[width=0.7\linewidth]{5_3_9}
+% 	\end{minipage}
+% 	\hfill
+% 	\begin{minipage}[c]{0.7\textwidth}
+% 		内容...
+% 	\end{minipage}
+% \end{figure}
+
+\end{CJK*}
+\end{document}

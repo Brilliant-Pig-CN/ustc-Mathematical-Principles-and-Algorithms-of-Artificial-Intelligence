@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{CJKutf8}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[left=1.5cm, right=3.5cm,bottom=3cm]{geometry} % 设置左边距为1.5cm，右边距为3.5cm
+\usepackage{setspace} % 引入setspace宏包
+\usepackage{extarrows}
+\usepackage{graphicx}
+% 设置行距为2倍
+\doublespacing
+\usepackage[ruled, lined, commentsnumbered, longend]{algorithm2e} 
+
+\begin{document}
+	\begin{CJK*}{UTF8}{gbsn}
+		\section*{PB24261886$\_$陈明珠$\_$第4次作业}
+		\begin{enumerate}
+			\item \textbf{在如下左图所示的四层全连接神经网络中，输入层维度为 160,000，第一个隐藏层维度为 40,000，第二个隐藏层维度为 2,000，输出层维度为 100。请计算该神经网络的参数总量。}\\
+			% TODO: \usepackage{graphicx} required
+			\begin{center}
+				\includegraphics[width=0.7\linewidth]{3_1.png}
+			\end{center}
+			权重参数：\\
+			$160,000\times 40,000 + 40,000\times 2,000 + 2,000 \times  100 = 6,400,000,000 + 80,000,000 + 200,000 = 6,480,200,000 $\\
+			偏置参数：\\
+			$40,000 + 2,000 + 100 = 42,100$\\
+			参数总量：\\
+			$6,480,200,000 + 42,100 = 6,480,242,100$\\
+			\item \textbf{在如下右图所示的卷积神经网络中，输入层维度为$160,000$，第一个卷积层使用$3$个$5*5$的卷积核，使用max pooling将特征图尺寸降为$40,000$, 第二个卷积层使用$5$个$4*4*3$的卷积核，紧接着使用max pooling将特征图尺寸降为$2,000$，第三个卷积层使用 $5 $个 $4*4*5$ 的卷积核，使用 max pooling 将特征图尺寸降为 $400$， 在卷积过程中始终使用padding保持输入和输出维度一致，最后一层使用全连接层将维度展平后降为 $100$。请计算该神经网络的参数总量。
+			}\\
+			\begin{center}
+				\includegraphics[width=0.7\linewidth]{3_2}
+			\end{center}
+			第一个卷积层：卷积核参数：$3 \times 5 \times 5 = 75$\quad 偏置参数：$3$\\
+			第二个卷积层：卷积核参数：$5 \times 4 \times 4 \times 3 = 240$\quad 偏置参数：$5$\\
+			第三个卷积层：卷积核参数：$5 \times 4 \times 4 \times 5 = 400$\quad 偏置参数：$5$\\
+			全连接层：权重参数：$400 \times 100 = 40000$\quad 偏置参数：$100$\\
+			参数总量：$75 + 3 + 240 + 5 + 400 + 5 + 40000 + 100 = 40828$\\
+		\end{enumerate}
+	\end{CJK*}
+\end{document}

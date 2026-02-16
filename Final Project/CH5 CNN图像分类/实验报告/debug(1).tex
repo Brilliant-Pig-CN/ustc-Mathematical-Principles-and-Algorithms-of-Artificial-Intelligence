@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[width=17cm, height=25cm]{geometry}
+\usepackage{fancyhdr} % 如果需要自定义页眉页脚
+
+% 设置页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{实验中的调试}
+\fancyhead[R]{陈明珠 PB24261886}
+\fancyfoot[C]{\thepage}
+
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{ctex}
+\lstdefinestyle{1}{
+	language=Python,
+	basicstyle=\ttfamily\small\color[RGB]{220,220,220}, % 浅灰色文本
+	keywordstyle=\color[RGB]{107, 182, 209},       % 蓝色关键字
+	stringstyle=\color[RGB]{254, 206, 183},       % 橙色字符串
+	commentstyle=\color[RGB]{87,166,74},        % 绿色注释
+	numberstyle=\tiny\color[RGB]{100,100,100},  % 行号颜色
+	backgroundcolor=\color{black},      % 背景
+	numbers=left,
+	numbersep=5pt,
+	stepnumber=1,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	breaklines=true,
+	breakatwhitespace=true,
+	frame = none,
+	%frame=single,
+	%rulecolor=\color[RGB]{60,60,60},            % 边框颜色
+	captionpos=b,
+	escapeinside={\%*}{*)},
+	morekeywords={self,cls, as, False, True},
+	% function
+	emph={open, save, resize, imread, cvtColor, transpose, functional, pil_to_tensor, tensor, 
+		max, min, mean, crop, convert, rotate, subplot, imshow, figure, 
+		resize, calcHist, Canny, imresize, imrotate,
+		to_pil_image, show,
+		hist, ravel, astronaut, axis, fromarray, array, __init__, forward, relu,
+		_validate_filenames, __len__, __getitem__, deal_data}, 
+	emphstyle=\color[RGB]{254,237,184},                   
+	% 模块名
+	morekeywords=[2]{PIL, Image, torchvision, transforms, cv2, torch, 
+		matplotlib, pyplot, skimage, measure, transform, data, io, numpy, plt,
+		cv, np, os, nn}, 
+	keywordstyle=[2]\color[RGB]{251, 179, 209},
+	%
+	morekeywords=[3]{Compose, Resize, CenterCrop, Grayscale, Lambda, CNN, Module,
+		ToPILImage, ColorJitter, ToTensor, Normalize, CustomImageDataset, DataLoader}, % lover名字高亮，这是关键字
+	keywordstyle=[3]\color[RGB]{206,68,121},              % lover 名字高亮
+	%emph={__init__,__str__,__repr__},
+	%emphstyle=\color[RGB]{197,134,192},         % 紫色特殊方法
+}
+
+\title{实验中的调试}
+\author{陈明珠 PB24261886}
+\maketitle
+
+\begin{document}
+	
+	\begin{enumerate}
+		\item 运行代码时遇见了一些问题，出现报错：
+		
+\begin{lstlisting}[style = 1]
+AttributeError: type object 'torch._C._distributed_c10d.ProcessGroup' has no attribute 'Options'		
+\end{lstlisting}
+
+这是因为 pytorch, torch, torchvision, torchaudio 版本不适配。
+
+\begin{center}
+	\begin{tabular}{|c|c|c|}
+		\hline
+		库名 & 原 & 修改后 \\
+		\hline
+		pytorch & 2.5.1 & 2.5.1 \\
+		\hline
+		torch & 2.7.0 & 2.5.0 \\
+		\hline
+		torchaudio & 2.5.1 & 2.5.1 \\
+		\hline
+		torchvision & 0.11.1 & 0.20.1 \\
+		\hline
+	\end{tabular}
+\end{center}
+
+\item 又出现了报错
+
+\begin{lstlisting}[style = 1]
+	OMP: Error #15: Initializing libiomp5md.dll, but found libiomp5md.dll already initialized.
+\end{lstlisting}
+
+上网查阅后，在代码的最前面增加了两行，解决了问题：
+
+\begin{lstlisting}[style = 1]
+	import os
+	os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+\end{lstlisting}
+		
+	\end{enumerate}
+\end{document}

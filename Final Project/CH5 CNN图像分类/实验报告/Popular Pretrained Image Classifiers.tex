@@ -1,0 +1,91 @@
+\chapter{*流行的预训练图像分类器}
+\label{chap:Popular Pretrained Image Classifiers}
+\typeout{START_CHAPTER "intro" \theabspage}
+
+\colorbox{bg2}{53*} 查询 pytorch 官网，了解 torchvision 提供了哪些预训练的图像分类模型，并了解哪些模型提供了预训练的权重。
+
+Models and pre-trained weights —Torchvision 0.21 documentation
+
+\url{https://pytorch.org/vision/stable/models.html}
+
+部分预训练权重：
+
+\begin{itemize}
+	\item AlexNet\_Weights.IMAGENET1K\_V1
+	\item ConvNeXt\_Base\_Weights.IMAGENET1K\_V1
+	\item ConvNeXt\_Large\_Weights.IMAGENET1K\_V1
+	\item ConvNeXt\_Small\_Weights.IMAGENET1K\_V1
+	\item ConvNeXt\_Tiny\_Weights.IMAGENET1K\_V1
+	\item DenseNet121\_Weights.IMAGENET1K\_V1
+	\item DenseNet161\_Weights.IMAGENET1K\_V1
+	\item DenseNet169\_Weights.IMAGENET1K\_V1
+	\item DenseNet201\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B0\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B1\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B1\_Weights.IMAGENET1K\_V2
+	\item EfficientNet\_B2\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B3\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B4\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B5\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B6\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_B7\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_V2\_L\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_V2\_M\_Weights.IMAGENET1K\_V1
+	\item EfficientNet\_V2\_S\_Weights.IMAGENET1K\_V1
+	\item GoogLeNet\_Weights.IMAGENET1K\_V1
+	\item Inception\_V3\_Weights.IMAGENET1K\_V1
+	\item MNASNet0\_5\_Weights.IMAGENET1K\_V1
+	\item MNASNet0\_75\_Weights.IMAGENET1K\_V1
+	\item MNASNet1\_0\_Weights.IMAGENET1K\_V1
+	\item MNASNet1\_3\_Weights.IMAGENET1K\_V1
+	\item MaxVit\_T\_Weights.IMAGENET1K\_V1
+	\item MobileNet\_V2\_Weights.IMAGENET1K\_V1
+	\item MobileNet\_V2\_Weights.IMAGENET1K\_V2
+	\item MobileNet\_V3\_Large\_Weights.IMAGENET1K\_V1
+\end{itemize}
+
+\colorbox{bg2}{54*} 选取某种 torchvision 提供的预训练图像分类模型（例如 ResNet18\_Weights. IMAGENET1K\_V1），对自己找来的图片进行分类。
+
+\begin{lstlisting}[style = 1]
+from torchvision.io import decode_image
+from torchvision.models import resnet50, ResNet50_Weights
+from torchvision.transforms.functional import to_pil_image
+import torch
+
+img = decode_image("dog.jpg")
+
+weights = ResNet50_Weights.IMAGENET1K_V2
+model = resnet50(weights=weights)
+model.eval()
+
+preprocess = weights.transforms()
+batch = preprocess(img).unsqueeze(0)
+
+with torch.no_grad():
+logits = model(batch)
+
+probabilities = torch.nn.functional.softmax(logits, dim=1)
+
+top1_prob, top1_class_id = torch.topk(probabilities, k=1)
+top1_class_name = weights.meta["categories"][top1_class_id.item()]
+
+print(f"Prediction: {top1_class_name}")
+\end{lstlisting}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\linewidth]{dog}
+	\caption{测试所用图片}
+	\label{fig:dog}
+\end{figure}
+
+
+\begin{lstlisting}[style = 2]
+Prediction: golden retriever
+\end{lstlisting}
+
+
+\colorbox{bg2}{55*} 选取某种 torchvision 提供的预训练图像分类模型，并同时找一个小型数据集（如参考书中提到的热狗数据集），对该模型进行微调。测试微调后模型性能。
+
+\clearpage
+\typeout{END_CHAPTER "intro" \theabspage}

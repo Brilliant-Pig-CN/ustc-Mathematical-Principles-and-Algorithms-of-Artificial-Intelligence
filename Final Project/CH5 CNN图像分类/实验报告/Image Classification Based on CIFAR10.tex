@@ -1,0 +1,290 @@
+\chapter{基于 CIFAR10 的图像分类}
+\label{chap:Image Classification Based on CIFAR10}
+\typeout{START_CHAPTER "intro" \theabspage}
+
+\section{使用原网络对 CIFAR10 进行分类}
+
+尝试使用原来的网络（5.5.2 小节所得结果）训练 CIFAR10，看看会发生什么？正常情况下，程序是无法跑通的。请使用 CNNv2b.py 中的代码，我们已经为你修改好了数据集加载部分，但并未改变网络结构。
+
+在将示例程序从 MNIST 迁移到其他数据集（如 CIFAR - 10/CIFAR - 100、自定义数据集等）时，需要特别注意数据预处理的适配性。首先我们更换了数据集，因此相应的数据集加载函数需要变化。其次 CIFAR10 数据集对应的是彩色图像，因此我们需要处理三通道图像。
+
+\colorbox{bg2}{44} 尝试更改网络参数，使得该网络可以训练和测试。核心：调整输入输出维度，确保对齐。
+
+\begin{lstlisting}[style = 1]
+class CNN(nn.Module):
+    def __init__(self):
+        super(CNN, self).__init__()
+        self.conv1 = nn.Conv2d(3, 32, kernel_size=3, padding=1)
+        self.conv2 = nn.Conv2d(32, 64, kernel_size=3, padding=1)
+        self.pool = nn.MaxPool2d(kernel_size=2, stride=2)
+        self.fc1 = nn.Linear(64*8*8, 128)
+        self.fc2 = nn.Linear(128, 10)
+        self.dropout = nn.Dropout(0.5)
+
+    def forward(self, x):
+        x = self.pool(torch.relu(self.conv1(x)))
+        x = self.pool(torch.relu(self.conv2(x)))
+        x = x.view(-1, 64*8*8)
+        x = torch.relu(self.fc1(x))
+        x = self.dropout(x)
+        x = self.fc2(x)
+        return x
+
+\end{lstlisting}
+
+\begin{lstlisting}[style = 2]
+Starting Training...
+Epoch 1 Loss: 1.967
+Epoch 2 Loss: 1.606
+Epoch 3 Loss: 1.436
+Epoch 4 Loss: 1.340
+Epoch 5 Loss: 1.259
+Epoch 6 Loss: 1.194
+Epoch 7 Loss: 1.134
+Epoch 8 Loss: 1.091
+Epoch 9 Loss: 1.046
+Epoch 10 Loss: 1.010
+Epoch 11 Loss: 0.973
+Epoch 12 Loss: 0.944
+Epoch 13 Loss: 0.913
+Epoch 14 Loss: 0.882
+Epoch 15 Loss: 0.856
+Epoch 16 Loss: 0.833
+Epoch 17 Loss: 0.807
+Epoch 18 Loss: 0.780
+Epoch 19 Loss: 0.761
+Finished Training
+Accuracy on test set: 71.91%
+\end{lstlisting}
+
+\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+	出现报错：
+	
+	\begin{lstlisting}[style = 2]
+RuntimeError: Given groups=1, weight of size [32, 1, 3, 3], expected input[64, 3, 32, 32] to have 1 channels, but got 3 channels instead		
+	\end{lstlisting}
+	
+	表明卷积层期望输入通道数为 1，但实际输入通道数为 3 。这是因为代码中的 CNN 模型是按照处理单通道（灰度图）图像设计的，而 CIFAR - 10 数据集是三通道的彩色图像。
+	
+	将 CNN 模型中第一个卷积层 self.conv1 的输入通道数从 1 修改为 3 ，以适配 CIFAR - 10 数据集的三通道图像。
+	
+	由于第一个卷积层输入通道数改变后，经过卷积和池化操作，特征图的尺寸也会发生变化。原代码中假设经过两次池化后特征图尺寸是 7x7 ，但对于 CIFAR - 10 图像（初始尺寸 32x32 ），经过两次 2x2 池化后，尺寸变为 8x8 ，所以需要将 self.fc1 的输入维度从 64x7x7 调整为 64x8x8 。
+\end{tcolorbox}
+
+\section{更改神经网络结构}
+
+根据 5.3.1 的结果，同学们应该已经发现：5.5.2 小节在 MNIST 数据集上训练得到的 CNN 无法胜任 CIFAR10 图片的分类任务。我们需要设计新的神经网络结构，例如可采用图 11 所示神经网络结构。
+
+\colorbox{bg2}{45} 补全 CNNv3.py 中的 CNN 类，实现如图 11 所示神经网络架构。
+
+\begin{lstlisting}[style = 1]
+class CNN(nn.Module):
+    def __init__(self):
+        super(CNN, self).__init__()
+
+        self.conv1_1 = nn.Conv2d(3, 64, kernel_size=3, padding=1)
+        self.conv1_2 = nn.Conv2d(64, 64, kernel_size=3, padding=1)
+        self.conv2_1 = nn.Conv2d(64, 128, kernel_size=3, padding=1)
+        self.conv2_2 = nn.Conv2d(128, 128, kernel_size=3, padding=1)
+        self.pool = nn.MaxPool2d(kernel_size=2, stride=2)
+        self.fc1 = nn.Linear(128*8*8, 512)
+        self.fc2 = nn.Linear(512, 10)
+        self.dropout = nn.Dropout(0.5)
+
+    def forward(self, x):
+        x = torch.relu(self.conv1_1(x))
+        x = self.pool(torch.relu(self.conv1_2(x)))
+        x = torch.relu(self.conv2_1(x))
+        x = self.pool(torch.relu(self.conv2_2(x)))
+        x = x.view(-1, 128*8*8)
+        x = torch.relu(self.fc1(x))
+        x = self.dropout(x)
+        x = self.fc2(x)
+        
+        return x
+\end{lstlisting}
+
+\colorbox{bg2}{46} 运行修改后 CNNv3.py，查看对 CIFAR10 中测试集图片分类的准确率。
+
+\begin{lstlisting}[style = 2]
+Starting Training...
+Epoch 1 Loss: 2.073
+Epoch 2 Loss: 1.650
+Epoch 3 Loss: 1.462
+Epoch 4 Loss: 1.344
+Epoch 5 Loss: 1.254
+Epoch 6 Loss: 1.166
+Epoch 7 Loss: 1.084
+Epoch 8 Loss: 1.010
+Epoch 9 Loss: 0.941
+Epoch 10 Loss: 0.879
+Epoch 11 Loss: 0.821
+Epoch 12 Loss: 0.765
+Epoch 13 Loss: 0.719
+Epoch 14 Loss: 0.665
+Epoch 15 Loss: 0.620
+Epoch 16 Loss: 0.573
+Epoch 17 Loss: 0.524
+Epoch 18 Loss: 0.479
+Epoch 19 Loss: 0.439
+Finished Training
+Accuracy on test set: 75.72%
+\end{lstlisting}
+
+\colorbox{bg2}{47} 修改 CNNv3.py 并保存为 CNNv3\_single\_image.py，使之能够对存放在本地文件夹中单张图片进行分类预测（图像预处理步骤类似 5.5.2 小节实验）。
+
+\begin{lstlisting}[style = 1]
+def main():
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model_path = os.path.join(script_dir, "model/cifar10_cnn.pth")
+    net = CNN().to(device)
+    net.load_state_dict(torch.load(model_path))
+
+    test_transform = transforms.Compose([
+        transforms.ToPILImage(),
+        transforms.Resize(32),  
+        transforms.CenterCrop(32),
+        transforms.ColorJitter(contrast=(3, 3)),
+        transforms.ToTensor(),   
+        transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010))
+    ])
+
+    image_path = os.path.join(script_dir, "data/numbersbyCMZ/3.jpg")
+    img_pil=Image.open(image_path).convert("RGB")
+    input_img=test_transform(img_pil)
+    pred_logits= net(input_img)
+    pred_softmax=F.softmax(pred_logits,dim=1)
+    print('predicted label: ', pred_softmax.detach().numpy().argmax())
+\end{lstlisting}
+
+\begin{lstlisting}[style = 2]
+predicted label:  0	
+\end{lstlisting}
+
+\begin{tcolorbox}[use color stack, breakable, colback=bg, colframe= bg]
+    出现报错：
+\begin{lstlisting}[style = 2]
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cpu and cuda:0! (when checking argument for argument weight in method wrapper_CUDA___slow_conv2d_forward)
+\end{lstlisting}
+
+是因为 test\_transform 处理后的 input\_img 是一个 Tensor，但默认位于 CPU。需要显式将其移动到与模型相同的设备GPU。
+
+添加一句话：
+
+\begin{lstlisting}[style = 1]
+    input_img = input_img.unsqueeze(0).to(device)
+\end{lstlisting}
+
+又报错了：
+
+\begin{lstlisting}[style = 2]
+TypeError: can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.	
+\end{lstlisting}
+
+这个错误是因为尝试将 GPU 上的张量（Tensor）直接转换为 NumPy 数组，而 NumPy 只能操作 CPU 上的数据。解决方法是先将张量从 GPU 转移到 CPU，再进行转换。
+
+\end{tcolorbox}
+
+
+\colorbox{bg2}{48} 修改 CNNv3.py 并保存为 CNNv3\_batch\_image.py，使之能够对存放在本地文件夹中多张自己的图片进行分类预测（图像预处理步骤类似 5.5.2 小节实验），并计算 top-1 分类准确率。
+
+模仿 CNNv2b.py 可得：
+
+\begin{lstlisting}[style = 1]
+def main():
+	script_dir = os.path.dirname(os.path.abspath(__file__))
+	
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	model_path = os.path.join(script_dir, "model/cifar10_cnn.pth")
+	model = CNN().to(device)
+	model.load_state_dict(torch.load(model_path))
+	
+	image_path =  os.path.join(script_dir, "data/numbersbyHAND")
+	test_loader = deal_data(image_path)
+	
+	accuracy = test(model, device, test_loader)
+	
+	print(f'Model Accuracy: {accuracy:.1f}%')
+	
+if __name__ == "__main__":
+	main()
+\end{lstlisting}
+
+\begin{lstlisting}[style = 2]
+True label: 1, Predicted result: 3
+True label: 5, Predicted result: 0
+True label: 9, Predicted result: 3
+True label: 8, Predicted result: 2
+True label: 0, Predicted result: 5
+True label: 4, Predicted result: 0
+True label: 2, Predicted result: 2
+True label: 6, Predicted result: 1
+True label: 3, Predicted result: 0
+True label: 7, Predicted result: 3
+Model Accuracy: 10.0%	
+\end{lstlisting}
+
+\section{*用于 CIFAR10 图像分类的其他神经网络结构}
+
+\colorbox{bg2}{49*} 阅读 Pytorch 官方提供的 CIFAR10 图像分类示例。运行后与自己训练的模型进行性能对比。
+
+Training a Classifier —PyTorch Tutorials 2.6.0+cu124 documentation
+
+\url{https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html?highlight=mnist}
+
+\begin{lstlisting}[style = 2]
+Starting Training...
+Epoch 1 Loss: 2.180
+Epoch 2 Loss: 1.769
+Epoch 3 Loss: 1.564
+Epoch 4 Loss: 1.474
+Epoch 5 Loss: 1.404
+Epoch 6 Loss: 1.339
+Epoch 7 Loss: 1.276
+Epoch 8 Loss: 1.222
+Epoch 9 Loss: 1.179
+Epoch 10 Loss: 1.141
+Epoch 11 Loss: 1.104
+Epoch 12 Loss: 1.074
+Epoch 13 Loss: 1.043
+Epoch 14 Loss: 1.014
+Epoch 15 Loss: 0.987
+Epoch 16 Loss: 0.966
+Epoch 17 Loss: 0.939
+Epoch 18 Loss: 0.922
+Epoch 19 Loss: 0.902
+Finished Training
+Accuracy on test set: 63.63%
+\end{lstlisting}
+
+\begin{enumerate}
+	\item 测试集准确率对比
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|c|c|c|}
+			\hline
+			\textbf{模型类型} & \textbf{测试集准确率} & \textbf{差距分析} \\
+			\hline
+			自己的模型（CNNv3） & 75.72\% & 比官网示例高约 12.09\%，分类能力更优 \\
+			\hline
+			PyTorch 官网示例 & 63.63\% & 基础教程模型，性能相对保守 \\
+			\hline
+		\end{tabular}
+	\end{table}
+	\item 自己的模型（CNNv3）
+	\begin{itemize}
+		\item 初始损失（Epoch 1）：2.073  
+		\item 最终损失（Epoch 19）：0.439  
+		\item 趋势：损失 \textbf{持续快速下降}，从第 1 轮到第 19 轮，损失下降幅度大（减少约 1.634），说明模型收敛快，对数据的学习能力强。  
+	\end{itemize}
+	\item PyTorch 官网示例
+	\begin{itemize}
+		\item 初始损失（Epoch 1）：2.180  
+		\item 最终损失（Epoch 19）：0.902  
+		\item 趋势：损失下降 \textbf{更缓慢}，第 19 轮损失仍接近 1（是自己模型的 2 倍多），说明收敛速度慢，学习效率较低。  
+	\end{itemize}
+\end{enumerate}
+
+\clearpage
+\typeout{END_CHAPTER "intro" \theabspage}

@@ -1,0 +1,537 @@
+\chapter{Transformer}
+\label{chap:Transformer}
+(引言)
+\typeout{START_CHAPTER "intro" \theabspage}
+
+\section{循环神经网络(RecurrentNeuralNetworks，RNN)}
+\subsection{RNN编码序列}
+% TODO: \usepackage{graphicx} required
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{5_1}
+\end{center}
+\begin{eqnarray*}
+	\vh^{(t)} = f_W (\vh^{(t - 1)}, \vx^{(t)})
+\end{eqnarray*}
+$t$：时间步；$\vh^{(t)}$：$t$ 时间步的状态；$\vx^{(t)}$：$t$ 时间步的输入向量。
+
+注意：每个时间步骤都使用相同的函数和同一组参数。
+
+\begin{itemize}
+	\item 编码阶段 (Encoding) ：在每个时间步 $t$，RNN单元 $f_W$ 根据 $\vx^{(t)}$ 与 $\vh^{(t - 1)}$ 更新得到 $\vh^{(t)}$，这样，输入信息逐层累积、传递，从而聚合上下文。
+	\item 汇聚表示 (Context Vector) ：最终隐藏状态 $\vh_T$ 汇集了整条输入序列的信息（常作为解码器的初始上下文或语义表示）。
+\end{itemize}
+
+\subsection{RNN解码生成}
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{5_2}
+\end{center}
+\begin{itemize}
+	\item 解码初始化(Decoder Initialization)：将编码得到的 $\vh_T$ 传入解码器，作为初始隐藏状态，（或与其他神经网络结合）。
+	\item 逐步生成(Step-by-Step Generation)：在解码阶段，每一步由解码器根据前一输出（或真实标签）$\vy_{t - 1}$ 和当前隐藏状态预测下一输出 $\vy_{t}$，同时更新隐藏状态。
+\end{itemize}
+
+\subsection{RNN的局限}
+\begin{itemize}
+	\item 在训练过程中，梯度通过RNN的循环连接向后传播，从而更新权重。
+	\begin{itemize}
+		\item 梯度消失(vanishing gradients problem)：如果权重矩阵中的数值较小，梯度在经过多次相乘后，会变得非常小。
+		\item 梯度爆炸(exploding gradients problem)： 如果权重矩阵中的数值较大，梯度在经过多次相乘后会变得非常大。
+	\end{itemize}
+	\item 难以捕捉长程依赖与跨位置信息
+	\item 独立位置、静态映射、向量空间不匹配，缺乏语义对齐
+\end{itemize}
+
+\subsection{解决梯度消失：长短期记忆神经网络(LSTM)}
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot009}
+\end{center}
+
+LSTM引入了三个门：遗忘门、输入门、输出门，还有表示当前的记忆情况的细胞状态 $\vc_t$ 。
+
+\subsubsection{遗忘门(Forget Gate)}
+找到之前记忆中，哪些部分需要遗忘、记忆。
+
+将 $\vh_{t - 1}$ （上次的输出）和 $\vx_{t}$ （现在的输入）进行整合，得到之前记忆中需要记住、需要遗忘的部分所在的位置。
+\begin{eqnarray*}
+	\vf_{t} = \sigma \left(\mW_f \left[ \vh_{t - 1}, \vx_{t} \right] + \vb_f\right)
+\end{eqnarray*}
+
+\subsubsection{输入门(Input Gate)}
+得到当前输入 $\vx_{t}$ 需要记忆的部分所在的位置。
+\begin{eqnarray*}
+	\vi_{t} = \sigma \left( \mW_i \left[ \vh_{t - 1}, \vx_{t} \right] + \vb_i \right)
+\end{eqnarray*}
+
+\subsubsection{细胞状态(Cell State)}
+$\bar{\vc_{t}}$ 指当前的细胞状态，现在是输入的信息（全部接受，并没有进行选择）。
+\begin{eqnarray*}
+	\bar{\vc_{t}} = \tanh \left( \mW_c \left[ \vh_{t - 1}, \vx_{t} \right] + \vb_j \right)
+\end{eqnarray*}
+
+$\vf_t$ 与 $\vc_{t - 1}$ 相乘，得到 $\vc_{t - 1}$ （上一细胞状态）中需要保留的记忆；$\vi_{t}$ 与 $\bar{\vc_{t}}$ 相乘，得到 $\bar{\vc_{t}}$ （当前细胞状态）中需要记忆的部分。
+
+二者相加，得到从之前到现在的记忆状态，既继承了之前的记忆，又新添了输入的信息。
+\begin{eqnarray*}
+	\vc_t = \vf_t \cdot \vc_{t - 1} + \vi_t \cdot \bar{\vc_{t}}
+\end{eqnarray*}
+\subsubsection{输出门(Output Gate)}
+得到从当前细胞状态 $\vc_{t}$ 需要输出的位置。
+\begin{eqnarray*}
+	\vo_{t} = \sigma \left(\mW_o \left[ \vh_{t - 1}, \vx_{t} \right] + \vb_o \right)
+\end{eqnarray*}
+
+$\vo_{t}$ 与 $\vc_t$ 相乘，得到从当前细胞状态 $\vc_{t}$ 的输出 $\vh_{t}$。
+\begin{eqnarray*}
+	\vh_{t} = \vo_{t} \tanh \left( \vc_t \right)
+\end{eqnarray*}
+
+总结一下，LSTM用遗忘门、输入门、输出门这三个门，通过权重矩阵 $\mW_f$、$\mW_i$、$\mW_o$ 给细胞状态的每个位置赋予了相应的权重 $\vf_{t}$、$\vi_{t}$、$\vo_{t}$，与相应的细胞状态相乘，便得到需要的部分。细胞状态 $\vc_t$ 表示的是记忆的信息，需要结合之前的记忆与现在的输入。
+
+\subsubsection{RNN 与 LSTM 的比较}
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot010}
+\end{center}
+
+
+\section{前馈注意力机制}
+\subsection{基本思路}
+在为特定任务建模文本时，有部分内容更为重要，但是我们不知道这些重要部分出现的位置，它们可能分布得集中或分散。如果重要部分远离当前状态，在经过了多次循环操作之后，RNN很难捕获重要信息。为了能让重要部分传递下去，充分利用其中的信息，我们可以为每个输入单元分配一个注意权重，然后计算它们的加权平均值，让注意权重的大小代表重要程度。
+
+\subsection{计算过程}
+引入上下文向量 $\vc$：
+\begin{itemize}
+	\item 上下文向量是所有隐藏状态的加权和。
+	\item 允许模型捕获长距离依赖关系。
+	\item 不包含隐藏状态顺序的信息。
+\end{itemize}
+
+\begin{enumerate}
+	\item 衡量隐藏向量 $\vh_t$ 的重要性:
+	\begin{eqnarray*}
+		\ve_t = a (\vh_t) = \tanh( \vw \cdot \vh_t)
+	\end{eqnarray*}
+	$\vw$ 是可学习的向量，在训练中学习如何决定输入的重要性。
+	
+	与 $\vw$ 相似的隐向量获得了更高的权重，从而让这些隐向量“更加重要”。
+	
+	学习一个好的 $\vw$ 是取得好结果的重要条件。
+	\item 计算注意力权重 $\va_t$：
+	\begin{eqnarray*}
+		\va_t = \text{softmax}(\ve_t) = \frac{\exp(\ve_t)}{\sum_{t = 1}^{T} \exp(\ve_t)}
+	\end{eqnarray*}
+	 \item 计算上下文向量 $\vc$：
+	 \begin{eqnarray*}
+	 	\vc = \sum_{t = 1}^{T} \va_t \cdot \vh_t
+	 \end{eqnarray*}
+\end{enumerate}
+
+\subsection{举例}
+% TODO: \usepackage{graphicx} required
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot003}
+\end{center}
+% TODO: \usepackage{graphicx} required
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot004}
+\end{center}
+
+在解码器的每个时间步，使用不同的上下文向量，它们会关注输入序列的不同部分。
+
+输入序列不会被单一向量所限制（不会形成瓶颈）。
+
+\subsection{前馈注意力的优势}
+\begin{itemize}
+	\item 高度并行
+	\item 非线性映射能力
+\end{itemize}
+
+\subsection{前馈注意力的局限}
+\begin{itemize}
+	\item 依赖外部网络计算注意力，可能存在向量空间不匹配的问题
+	\item 单一视角映射，仅有一套固定参数映射，缺少多重子空间表示
+	\item 无法建模长距离依赖，每个位置只见自身输入，无法获取全局上下文
+\end{itemize}
+
+\section{自注意力}
+\subsection{基本思路}
+每个位置的输出不仅依赖自身，还“询问”序列中所有位置的上下文信息。
+
+\subsection{计算过程}
+\begin{enumerate}
+	\item 计算查询、键、值：
+	\begin{itemize}
+		\item 三矩阵投影
+		\begin{itemize}
+			\item 查询（Query）由 $\mW_Q$ 决定“提问角度”。
+			\item 键（Key）由 $\mW_K$ 决定“回答的重要性”。
+			\item 值（Value）由 $\mW_V$ 决定“实际提供的上下文信息”。
+		\end{itemize}
+		
+	\end{itemize}
+	输入序列 $\mX = \left[\vx_1, \vx_2, \vx_3 \right]$，这些输入序列会与权重矩阵 $\mW_Q , \mW_K , \mW_V$ 作用，从而得到 $\mQ$ 查询 (Query)、 $\mK$ 键 (Key)、 $\mV$ 值 (Value)。
+	
+	（图）
+	\begin{eqnarray*}
+		\vq_i = \mW_Q \cdot \vx_i & & \mQ = \mW_Q \cdot \mX \\
+		\vk_i = \mW_K \cdot \vx_i & & \mK = \mW_K \cdot \mX \\
+		\vv_i = \mW_V \cdot \vx_i & & \mV = \mW_V \cdot \mX 
+	\end{eqnarray*}
+	\item 计算注意力分数：
+	
+	注意力分数表示 $\vx_i$ 对 $\vx_j$ 的注意力程度。
+	
+	先求出查询向量 $\vq_i$ 和键向量 $\vk_j$ 的点积，这表示了查询向量 $\vq_i$ 和键向量 $\vk_j$ 的相似程度，也就是说，当考虑 $\vx_i$ 时，$\vx_j$ 需要注意的程度，然后再除以一个缩放因子（通常是键向量维度的平方根 $\sqrt{d_k}$），这就是注意力分数。
+	
+	\begin{itemize}
+		\item 除以缩放因子的原因：
+		
+		当尺寸很大时，点积和中的项会非常多，因此，logits 的方差很高。这些大幅度的向量将导致 softmax 达到峰值，同时其他向量会分配很少的权重。
+		
+		除以 $\sqrt{d_k}$ 以减少大幅度矢量的影响。
+	\end{itemize}
+	\begin{eqnarray*}
+		\text{score}(\vq_i, \vk_j)=\frac{\vq_i \cdot \vk_j}{\sqrt{d_k}}
+	\end{eqnarray*}
+	写成矩阵形式：
+	\begin{eqnarray*}
+		\mS = \frac{\mQ^T \cdot \mK}{\sqrt{d_k}}
+	\end{eqnarray*}
+	\item 计算注意力权重：
+	\begin{eqnarray*}
+		w_{ij} = \text{softmax}(\text{score}(\vq_i,\vk_j))
+	\end{eqnarray*}
+	写成矩阵形式：
+	\begin{eqnarray*}
+		\mW_A = \text{softmax}(\mS) = \text{softmax}(\frac{\mQ^T \cdot \mK}{\sqrt{d_k}})
+	\end{eqnarray*}
+	\item 计算输出：
+	
+	第 $i$ 个元素的输出是，将每个元素的值向量 $\vv_j$ 与其对应的注意力权重 $w_{ij}$ 相乘, 然后求和。
+	\begin{eqnarray*}
+		\vz_i = \sum_{j = 1}^{n} w_{ij} \vv_j
+	\end{eqnarray*}
+	
+\end{enumerate}
+
+\subsection{计算流程}
+\begin{enumerate}
+	\item 三矩阵投影：得到$\mQ$ 查询 (Query)、 $\mK$ 键 (Key)、 $\mV$ 值 (Value)。
+	\item 计算相似度：$\frac{\mQ^T \cdot \mK}{\sqrt{d_k}}$。
+	\item 归一化：Softmax 得到权重分布。
+	\item 加权求和：权重乘以 $\vv$，汇聚上下文.
+\end{enumerate}
+
+\subsection{自注意力的优势}
+\begin{itemize}
+	\item 高并行性：无需序列顺序，支持全序列同时计算。
+	\item 长程依赖捕捉：直接建模任意位置间关联。
+	\item 动态权重分配：根据输入内容自适应聚焦最相关上下文。
+\end{itemize}
+\subsection{自注意力的局限}
+\begin{itemize}
+	\item 单一视角：一次注意力只能聚焦一种模式，需要多头并行分担。
+	\item 深层表示不足：纯自注意难学层次结构，需前馈层与多层堆叠。
+	\item 训练不稳定：深层堆叠易导致梯度问题，需残差连接与归一化。
+\end{itemize}
+
+\subsection{自注意力与前馈注意力的比较}
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot011}
+\end{center}
+
+\begin{itemize}
+	\item 自注意力(Self-Attention)
+	\begin{itemize}
+		\item 利用查询 $(\mQ)$、键 $(\mK)$、值 $(\mV)$ 计算相似度，动态调整信息权重。
+		\item 可直接捕捉任意位置之间的长程依赖。
+		\item 多头机制允许在不同子空间中并行学习多种模式。
+		\item 信息交互充分，实现全局与局部特征融合。
+	\end{itemize}
+	\item 前馈注意力(Feedforward Network)
+	\begin{itemize}
+		\item 采用固定的非线性变换，每个位置独立处理。
+		\item 难以显式捕捉跨位置的信息交互。
+		\item 主要用于局部特征转换，表达能力受限。
+	\end{itemize}
+\end{itemize}
+
+\section{Transformer的编码与解码器}
+\subsection{Transformer的提出背景}
+\subsubsection{上文提到的文本处理架构}
+\begin{enumerate}
+	\item 卷积神经网络(CNN)
+	
+	\begin{itemize}
+		\item 优点
+		\begin{itemize}
+			\item 利用卷积核抽取局部信息
+			\item 卷积核参数共享
+			\item 通过多层卷积和池化操作，逐步形成高级特征
+		\end{itemize}
+		\item 局限
+		\begin{itemize}
+			\item CNN 仅仅编码局部信息，无法处理全局或者跳跃式的依赖
+			\item 在处理序列时，难以针对序列长度做出动态调整
+		\end{itemize}
+	\end{itemize}
+	
+	\item 循环神经网络(RNN)
+	\begin{itemize}
+		\item 优点
+		\begin{itemize}
+			\item 通过隐藏状态传递实现序列编码
+			\item 每个循环网络单元共用一套参数
+			\item 通过层数堆叠提升表征能力
+		\end{itemize}
+		\item 局限
+		\begin{itemize}
+			\item RNN 难以处理长依赖，存在遗忘问题
+			\item 存在梯度消失或者梯度爆炸的问题
+		\end{itemize}
+	\end{itemize}
+	
+	\item 自注意力(Self-Attention)
+	\begin{itemize}
+		\item 优点
+		\begin{itemize}
+			\item 计算每个输入单元对输出的贡献
+			\item 能够在全局范围内对输入进行建模
+		\end{itemize}
+		\item 局限
+		\begin{itemize}
+			\item 无法区分不同输入的位置信息
+			\item $\mQ$、$\mK$、$\mV$ 仅从单一维度对不同输入单元的贡献进行计算
+		\end{itemize}
+	\end{itemize}
+\end{enumerate}
+
+\subsubsection{基本思路}
+\begin{itemize}
+	\item 以 Attention 为基础，计算全局信息
+	\item 用特定的方式提供输入单元的位置信息
+	\item 能够计算不同方面的注意力，评估输入单元在不同方面的影响
+	\item 高效可计算，可通过堆叠层数等方式快速拓展
+\end{itemize}
+
+\subsubsection{整体架构}
+% TODO: \usepackage{graphicx} required
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot012}
+\end{center}
+
+\begin{itemize}
+	\item 基于注意力机制的序列建模:
+	结构类似CNN，但考虑了长距离依赖。
+	\item 应用新技术以增强模型的表征能力:
+	位置编码、多头（注意力）、类残差连接。
+\end{itemize}
+
+\subsection{Transformer 的编码器}
+\subsubsection{整体架构}
+
+\begin{wrapfigure}[5]{r}{0.3\textwidth}  
+	\centering
+	\includegraphics[width=1.0\linewidth]{screenshot005}
+\end{wrapfigure}
+
+Transformer可通过层数堆叠实现参数量的增加。
+
+\begin{itemize}
+	\item 嵌入层
+	\item 多头注意力机制
+	\item 前馈层
+	\item 相加及归一化
+\end{itemize}
+
+\subsubsection{嵌入层(Input Embedding)}
+输入向量 = Token 向量 + 位置编码
+
+\begin{center}
+	\includegraphics[width=1.1\linewidth]{screenshot006}
+\end{center}
+
+Transformer采用的是一种类似CNN的建模范式，模型本身无法理解单词之间的顺序关系，所以引入位置编码提供顺序信息。
+\begin{enumerate}
+	\item \textbf{Token 向量}
+	
+	 Token 指的是文本处理中的基本单元，例如一个词、一个字、一个子词 (subword) 或符号。
+	 
+	 Token 向量通常是随机初始化的，也可以使用预训练的词嵌入（embeddings）。	
+	 \item \textbf{位置编码}
+	 
+	 位置编码应该满足的条件：
+	 \begin{itemize}
+	 	\item 对于长序列必须合理
+	 	\item 其值应可跟踪
+	 	\item 能够记录单词之间的相对位置（为后续注意力做好准备）
+	 \end{itemize}
+	 
+	 位置编码使用三角函数，添加位置 (pos) 信息：
+	 	\begin{eqnarray*}
+	 		PE(pos, 2i) = \sin\left(\frac{pos}{10000^{\frac{2i}{d_{\text{model}}}}}\right) \\
+	 		PE(pos, 2i+1) = \cos\left(\frac{pos}{10000^{\frac{2i}{d_{\text{model}}}}}\right)
+	 	\end{eqnarray*}
+	 这样，位置编码的每个维度都对应一个正弦曲线，并且对于任何固定偏移量 $k$，$PE_{pos+k}$ 可以表示为 $PE_{pos}$ 的线性变换，这使得模型能够轻松地通过相对位置来学习注意力。
+\end{enumerate}
+
+
+\subsubsection{多头注意力机制 (Multi-Head Attention)}
+
+\begin{wrapfigure}[6]{r}{0.3\textwidth}
+	\centering
+	\includegraphics[width=\linewidth]{screenshot007}
+\end{wrapfigure}
+在单独的 Self-Attention 中，信息视角单一，但是需要处理的信息往往具有多个维度。如文本的多维性：不同内容的句法、语义功能维度；图像的多维性：整体特性、局部特性等。这里可以通过多头机制，实现不同维度信息的加权。
+
+\begin{itemize}
+	\item 多头机制
+	
+	对于每个单词，有多个 $\mQ$、$\mK$、$\mV$ 组，从多角度、多维度处理信息。
+	\begin{eqnarray*}
+		\text{Attention}(\mQ, \mK, \mV) = \softmax \left(\frac{\mQ^T \mK}{\sqrt{d_k}}\right) \mV \\
+		\text{MultiHead}(\mQ, \mK, \mV) = Concat(head_1, \dots, head_h)\mW^O
+	\end{eqnarray*}
+	再通过线性变换，将多头向量与输出的维度对齐。
+\end{itemize}
+多头注意力机制中，不同“头”的查询向量从不同角度确定输入的重要程度，于是从不同角度对重要信息进行建模。
+
+\begin{itemize}
+	\item 卷积层与自注意力层的对比
+	\begin{itemize}
+		\item 两者都通过计算上下文的加权和来更新表示
+		\item 两者都可以并行执行
+		\item 多头对应于 CNN 中的通道
+	\end{itemize}
+\end{itemize}
+\subsubsection{前馈层(Feed Forward)}
+本质上是前馈神经网络，激活函数为 ReLU。
+\begin{eqnarray*}
+	\vz^{(1)} = \mW^{(1)} \vx + \vb^{(1)} \\
+	\va^{(1)} = f(\vz^{(1)}) = ReLU(\vz^{(1)}) \\
+	FFN(x) = \mW \va + \vb = \mW max(0, \vz) + \vb
+\end{eqnarray*}
+
+\begin{wrapfigure}[4]{r}{0.3\textwidth}
+	\centering
+	\includegraphics[width=0.7\linewidth]{screenshot008}
+\end{wrapfigure}
+
+线性变换用于将注意力映射到更大维度的表示上，然后再通过 RELU 引入非线性进行过滤，最后恢复到原始维度。
+
+\subsubsection{相加和归一化(Add \& Norm)}
+\begin{enumerate}
+	\item 相加
+	
+	因为当深度增加时，上面的神经网络容易出现梯度消失问题，所以采用残差连接的方式解决，用 $F(x)+x$ 形式保持梯度的稳定性。
+	
+	效果：
+	\begin{itemize}
+		\item 保持梯度通道畅通，缓解梯度消失
+		\item 让子层更关注 “增量” 学习 (learning residual)
+		\item 支持上百层的稳定训练
+	\end{itemize}
+	\begin{eqnarray*}
+		output = Sublayer(x) + x
+	\end{eqnarray*}
+	\item 归一化
+	
+	Transformer 中批次大小通常很小或变化大，所以 Batch Normalization 在此场景下不稳定，这里采取的是层归一化。
+	\begin{eqnarray*}
+		\mu^l = \frac{1}{H}\sum_{i = 1}^{H}\alpha^l_i \\
+		\sigma^l = \sqrt{\frac{1}{H}\sum_{i = 1}^{H}(\alpha^l_i - \mu^l)^2}
+	\end{eqnarray*}
+	
+	层归一化相当于对样本中的所有数据进行归一化，不受批次大小影响，具有与批次归一化类似的效果。
+	
+	\begin{itemize}
+		\item 稳定中间激活分布，减少内部协变量偏移
+		\item 缩短收敛时间，提高训练稳定性
+		\item 结合残差连接，进一步提升性能
+	\end{itemize}
+	\begin{eqnarray*}
+		LN(x) = \frac{x - \mu}{\sigma} \odot \gamma + \beta
+	\end{eqnarray*}
+\end{enumerate}
+
+\subsubsection{总结}
+ \begin{enumerate}
+ 	\item 输入处理：Token Embedding 与位置编码相加。
+ 	
+ 	\begin{itemize}
+ 		\item 位置编码：
+ 		
+ 		用于编码输入序列中各个元素的位置信息，所有输入单元均可见，通常用正余弦函数编码向量，或者为可学习向量。
+ 	\end{itemize}
+ 	\item 堆叠结构：通常多层相同的编码层，并且每层输出维度与输入一致。
+ 	\item 编码层组件：多头自注意力 $\rightarrow$ 相加和归一化 $\rightarrow$ 前馈网络 $\rightarrow$ 相加和归一化。
+ 	
+ 	\begin{itemize}
+ 		\item 多头自注意力 = 自注意力机制 + 多头机制。（关键）
+ 		\begin{itemize}
+ 			\item 自注意力机制
+ 			
+ 			用于集中注意力整合所有输入单元的重要信息。
+ 			
+ 			\item 多头机制
+ 			
+ 			用于从不同角度对重要信息进行建模。
+ 		\end{itemize}
+ 		
+ 		\item 残差连接 (Residual Connection)
+ 		
+ 		$output = Sublayer(x) + x$
+ 		
+ 		输入 x 与子层输出相加，保持梯度通道畅通，子层专注学习增量。
+ 		
+ 		\item 层归一化（Layer Normalization）
+ 		
+ 		$LN(x)=\frac{x - \mu}{\sigma}\odot\gamma+\beta$
+ 		
+ 		对单个样本的所有特征维度做归一化，稳定激活分布，加快收敛并提升训练稳定性。
+ 		
+ 		\item 位置前馈网络 (Feed-Forward Network)
+ 		
+ 		两层全连接 + $ReLU$ 激活，在每个位置独立作用。
+ 	\end{itemize}
+ 	\item 最终输出：每个位置的上下文表示，可供解码或下游任务使用。
+ \end{enumerate}
+\newpage
+
+\subsection{Transformer 的解码器}
+\subsubsection{整体结构}
+\begin{minipage}[t]{0.5\textwidth}
+	\vspace{-65pt} % 清除 minipage 顶部默认间距
+	\begin{enumerate}
+		\item 嵌入层
+		\item 掩码多头注意力机制
+		\item 交叉多头注意力机制
+		\item 相加及归一化操作
+	\end{enumerate}
+\end{minipage}
+\begin{minipage}[r]{0.3\textwidth} 
+	\includegraphics[width=\linewidth]{screenshot013} 
+	\vspace{-8pt}
+\end{minipage}
+
+\subsubsection{掩码多头注意力机制}
+与 RNN 类似，Transformer 解码器在推理中在每个时间步预测一个 token。在解码时，它的输入是任务的现有输出（右移），我们需要保证机器在当前位置只能看到已生成的前序输出，避免“偷看”未来信息，所以我们需要屏蔽当前时间步骤之后的输出，即“掩码”。同时，虽然这是序列生成，但我们仍希望利用并行化优势，通过矩阵运算一次性完成“多头”计算。
+
+构造掩码矩阵（Mask）：对于长度为 T 的序列，生成一个 T×T 的上三角掩码矩阵，掩盖 $(i,j)$ 中 $j > i$ 的位置。
+
+\begin{center}
+	\includegraphics[width=0.9\linewidth]{screenshot014}
+\end{center}
+
+\begin{center}
+	\includegraphics[width=1.0\linewidth]{screenshot015}
+\end{center}
+
+\subsubsection{交叉多头注意力机制}
+融合编码器信息：解码器在每一步生成时，需要参考整个源序列的上下文表示，保证生成内容与输入对齐。
+多角度关注：不同注意力头可以在编码器各层次、不同特征子空间中捕捉多样化的源语义依赖。
+
+Query 来自解码器前一层输出：Q = 解码器当前时刻的隐藏状态（包含已生成信息）。
+Key、Value 来自编码器输出：K,V = 编码器最后一层的全序列表示。
+\subsubsection{与编码器的差别}
+\subsubsection{总结}
+\typeout{END_CHAPTER "intro" \theabspage}
